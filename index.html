@@ -1,13 +1,39 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CL">
 <head>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7868880098336635"
      crossorigin="anonymous"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <title>TEVE.cl — Netflix Gratis y TV en Vivo 24/7</title>
-  <meta name="description" content="TEVE.cl: series y cine On Demand gratuitos más de 2.800 canales de TV en vivo 24/7 en español, Chile e inglés.">
+  <title>TEVE.cl — TV en Vivo Gratis en Chile y Cine Clásico 24/7</title>
+  <meta name="description" content="Mira más de 2.800 canales de TV abierta en vivo 24/7 en español, Chile e inglés, más cine y series clásicas de dominio público gratis y sin registro.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://teve.cl/">
+
+  <!-- Open Graph / Redes Sociales -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://teve.cl/">
+  <meta property="og:title" content="TEVE.cl — TV en Vivo Gratis en Chile y Cine Clásico 24/7">
+  <meta property="og:description" content="Más de 2.800 canales de TV en vivo gratis de Chile y el mundo, más cine y series clásicas On Demand sin registro.">
+  <meta property="og:image" content="https://teve.cl/fondomalcolm.webp">
+  <meta property="og:locale" content="es_CL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TEVE.cl — TV en Vivo Gratis y Cine Clásico 24/7">
+  <meta name="twitter:description" content="Más de 2.800 canales públicos en vivo 24/7 y cine clásico gratuito sin registro.">
+  <meta name="twitter:image" content="https://teve.cl/fondomalcolm.webp">
+
+  <!-- Datos estructurados Schema.org -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "TEVE.cl",
+    "url": "https://teve.cl/",
+    "description": "Plataforma gratuita de televisión abierta en vivo 24/7 y cine clásico de dominio público en Chile y Latinoamérica.",
+    "inLanguage": "es-CL"
+  }
+  </script>
 
   <link rel="preload" as="image" href="./fondomalcolm.webp" fetchpriority="high">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,10 +46,10 @@
   <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 
   <!-- =========================================================
-       1. VISTA PRINCIPAL ESTILO NETFLIX (INICIO / VOD + ACCESO TV 24/7)
+       1. VISTA PRINCIPAL (INICIO / VOD + ACCESO TV 24/7)
        ========================================================= -->
   <div id="home-view" class="flex-grow flex flex-col">
-    <!-- Navbar Global Netflix-style -->
+    <!-- Navbar Global -->
     <header class="fixed top-0 inset-x-0 z-30 bg-gradient-to-b from-black/95 via-black/65 to-transparent px-4 md:px-10 py-3.5 flex items-center justify-between gap-4">
       <div class="flex items-center gap-4 md:gap-7">
         <a href="#main-content" id="brand-home-link" class="font-black text-xl md:text-2xl tracking-tighter flex items-center gap-2 text-white">
@@ -52,16 +78,16 @@
     </header>
 
     <main id="main-content" class="flex-grow flex flex-col">
-      <!-- Hero Banner Cinematográfico con Canal en Vivo 24/7 -->
+      <!-- Hero Banner Cinematográfico -->
       <section class="relative w-full min-h-[500px] md:min-h-[580px] flex items-end bg-[#0f0f0f] pt-24 pb-10 md:pb-14 overflow-hidden">
         <div class="absolute inset-0">
-          <!-- Reproductor HLS 24/7 de fondo (muted + playsinline obligatorio para mobile) -->
+          <!-- Reproductor HLS 24/7 de fondo (preload="none" mejora LCP inicial) -->
           <video
             id="hero-live-video"
-            autoplay
             muted
             playsinline
             loop
+            preload="none"
             poster="./fondomalcolm.webp"
             class="w-full h-full object-cover object-center opacity-70 md:opacity-60 pointer-events-none"
             aria-label="Transmisión en vivo 24/7 de fondo"
@@ -95,7 +121,7 @@
           </div>
 
           <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white drop-shadow-2xl mb-3">
-            TEVE<span class="text-yellow-400">.cl</span> en Vivo
+            TV en Vivo Gratis en <span class="text-yellow-400">Chile</span> y Cine Clásico 24/7
           </h1>
 
           <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 md:gap-3 text-xs md:text-sm font-semibold text-gray-300 mb-3">
@@ -107,7 +133,7 @@
           </div>
 
           <p class="text-xs sm:text-sm md:text-base text-gray-200 mb-6 max-w-2xl font-medium leading-relaxed pretty-text">
-            Disfruta de señales públicas de televisión en vivo las 24 horas, más series clásicas y cine On Demand sin registro ni suscripciones.
+            Disfruta de señales públicas de televisión en vivo las 24 horas, más series clásicas y cine de dominio público On Demand sin registro ni suscripciones.
           </p>
 
           <div class="flex flex-col sm:flex-row w-full sm:w-auto gap-3">
@@ -127,7 +153,7 @@
         </div>
       </section>
 
-      <!-- Accesos rápidos a canales 24/7 (Puente directo entre Netflix y ZappingTV) -->
+      <!-- Accesos rápidos a canales 24/7 -->
       <section aria-labelledby="live-shortcuts-heading" class="px-4 md:px-14 pb-8">
         <div class="flex items-center justify-between gap-4 mb-3">
           <h2 id="live-shortcuts-heading" class="text-sm md:text-base font-extrabold tracking-wider uppercase text-gray-300 flex items-center gap-2">
@@ -174,7 +200,7 @@
         </div>
       </section>
 
-      <!-- Episodios de Malcolm (estilo original Netflix con portadas locales) -->
+      <!-- Episodios de Malcolm -->
       <section aria-labelledby="malcolm-heading" class="px-4 md:px-14 pb-12">
         <h2 id="malcolm-heading" class="text-sm md:text-base font-bold text-gray-400 tracking-wider uppercase mb-3">
           EPISODIOS · MALCOLM IN THE MIDDLE
@@ -189,7 +215,7 @@
         </div>
       </section>
 
-      <!-- Colecciones Clásicas de Archive.org (de ArchiveTV) -->
+      <!-- Colecciones Clásicas de Archive.org -->
       <section aria-labelledby="archive-movies-heading" class="px-4 md:px-14 pb-10">
         <h2 id="archive-movies-heading" class="text-sm md:text-base font-bold text-gray-400 tracking-wider uppercase mb-3">
           CINE CLÁSICO GRATUITO (ARCHIVE.ORG)
@@ -208,7 +234,7 @@
         </div>
       </section>
 
-      <section aria-labelledby="archive-tv-heading" class="px-4 md:px-14 pb-14">
+      <section aria-labelledby="archive-tv-heading" class="px-4 md:px-14 pb-12">
         <h2 id="archive-tv-heading" class="text-sm md:text-base font-bold text-gray-400 tracking-wider uppercase mb-3">
           SERIES CLÁSICAS DE TV (ARCHIVE.ORG)
         </h2>
@@ -216,12 +242,43 @@
           <p class="text-sm text-gray-400">Cargando series clásicas...</p>
         </div>
       </section>
+
+      <!-- Sección Editorial / Preguntas Frecuentes (SEO + Valor para AdSense) -->
+      <section aria-labelledby="faq-heading" class="px-4 md:px-14 pb-14 max-w-5xl mx-auto w-full">
+        <h2 id="faq-heading" class="text-lg md:text-xl font-black text-white mb-4">
+          Preguntas Frecuentes sobre TEVE.cl
+        </h2>
+        <div class="grid gap-3 md:grid-cols-2 text-sm text-gray-300">
+          <article class="bg-[#181a20] border border-white/10 rounded-xl p-4">
+            <h3 class="font-bold text-white mb-1">¿Es gratis ver televisión en vivo en TEVE.cl?</h3>
+            <p class="text-gray-400 leading-relaxed">Sí. TEVE.cl recopila señales públicas de televisión abierta y canales gratuitos (FAST) accesibles sin registro ni suscripciones.</p>
+          </article>
+          <article class="bg-[#181a20] border border-white/10 rounded-xl p-4">
+            <h3 class="font-bold text-white mb-1">¿Qué canales de Chile y Latinoamérica están disponibles?</h3>
+            <p class="text-gray-400 leading-relaxed">Puedes filtrar por Chile, Español/Latam, Inglés o Internacional para acceder rápidamente a noticias, cine, series, documentales y música las 24 horas.</p>
+          </article>
+          <article class="bg-[#181a20] border border-white/10 rounded-xl p-4">
+            <h3 class="font-bold text-white mb-1">¿Funciona en celulares y Smart TV?</h3>
+            <p class="text-gray-400 leading-relaxed">El reproductor utiliza tecnología HLS compatible con navegadores modernos en Android, iPhone, computadores y televisores con navegador integrado.</p>
+          </article>
+          <article class="bg-[#181a20] border border-white/10 rounded-xl p-4">
+            <h3 class="font-bold text-white mb-1">¿De dónde proviene el cine clásico On Demand?</h3>
+            <p class="text-gray-400 leading-relaxed">Las colecciones clásicas de cine, animación y televisión provienen del repositorio abierto de Archive.org.</p>
+          </article>
+        </div>
+      </section>
     </main>
 
     <footer class="w-full bg-[#050505] text-gray-500 text-xs text-center py-10 px-6 mt-auto border-t border-gray-800/50">
-      <div class="max-w-4xl mx-auto flex flex-col gap-1.5">
+      <div class="max-w-4xl mx-auto flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-center gap-4 text-gray-400 font-medium">
+          <a href="/privacidad.html" class="hover:text-white transition">Política de Privacidad</a>
+          <a href="/terminos.html" class="hover:text-white transition">Términos y Condiciones</a>
+          <a href="/dmca.html" class="hover:text-white transition">DMCA / Derechos de Autor</a>
+          <a href="/contacto.html" class="hover:text-white transition">Contacto</a>
+        </div>
         <p>TEVE.cl — Reproductor gratuito de señales públicas 24/7 y archivos abiertos de <a href="https://archive.org" target="_blank" rel="noopener" class="text-gray-300 hover:text-white underline">archive.org</a>.</p>
-        <p>Subtítulos en español y proyecto curado por <a href="https://dantagle.cl" target="_blank" rel="noopener" class="text-gray-300 hover:text-white underline">dantagle.cl</a>.</p>
+        <p>Proyecto curado por <a href="https://dantagle.cl" target="_blank" rel="noopener" class="text-gray-300 hover:text-white underline">dantagle.cl</a>.</p>
       </div>
     </footer>
   </div>
@@ -255,7 +312,7 @@
       </div>
     </div>
 
-    <!-- HUD flotante cuando ves el canal a pantalla completa (con botón directo para volver a VOD) -->
+    <!-- HUD flotante cuando ves el canal a pantalla completa -->
     <div id="floating-hud" class="floating-hud is-idle">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -300,9 +357,8 @@
       </div>
     </div>
 
-    <!-- Guía OSD estilo ZappingTV (siempre dentro de 100dvh, nunca se deforma) -->
+    <!-- Guía OSD estilo ZappingTV -->
     <div id="zapping-osd" class="zapping-osd">
-      <!-- Top Bar OSD -->
       <div class="w-full max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10 flex-none">
         <div class="flex items-center gap-2.5">
           <button type="button" id="btn-osd-back-vod" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
@@ -344,7 +400,6 @@
         </div>
       </div>
 
-      <!-- Filtros idioma y categoría -->
       <div class="w-full max-w-7xl mx-auto flex flex-col gap-2 py-2.5 flex-none">
         <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide" role="group" aria-label="Filtrar por idioma">
           <button type="button" data-lang="all" class="filter-lang-btn px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-yellow-400 text-black transition">Todos</button>
@@ -356,9 +411,7 @@
         <div id="category-pills" class="flex items-center gap-2 overflow-x-auto scrollbar-hide" role="group" aria-label="Filtrar por categoría"></div>
       </div>
 
-      <!-- Grid principal ZappingTV acotado (min-h-0 + overflow-hidden) -->
       <div class="w-full max-w-7xl mx-auto zapping-body-grid pt-1">
-        <!-- Col 1: Modos -->
         <nav aria-label="Secciones de TV en vivo" class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible scrollbar-hide md:border-r md:border-white/10 md:pr-3 md:justify-center">
           <button type="button" data-mode="live" class="mode-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold text-white bg-white/12 transition whitespace-nowrap" aria-current="page">
             <i data-lucide="tv" class="w-4 h-4 text-yellow-400" aria-hidden="true"></i>
@@ -378,7 +431,6 @@
           </button>
         </nav>
 
-        <!-- Col 2: Ruleta de canales con scroll interno -->
         <div class="min-h-0 flex flex-col overflow-hidden">
           <div class="flex items-center justify-between text-xs text-gray-400 px-2 pb-1.5 flex-none">
             <span id="dial-list-label">Canales 24/7</span>
@@ -392,7 +444,6 @@
           ></div>
         </div>
 
-        <!-- Col 3: Preview Card + Info (usa container query .preview-col, nunca se deforma ni aplasta el texto) -->
         <div class="preview-col custom-scroll">
           <div id="preview-panel" class="preview-panel">
             <div class="preview-card flex items-center justify-center">
@@ -463,7 +514,7 @@
   </section>
 
   <!-- =========================================================
-       3. REPRODUCTOR DEDICADO PARA EPISODIOS VOD (MALCOLM)
+       3. REPRODUCTOR DEDICADO PARA EPISODIOS VOD
        ========================================================= -->
   <section id="vod-player-view" class="hidden fixed inset-0 z-50 bg-black flex-col" aria-label="Reproductor de episodios">
     <div id="vod-sync-toast" class="absolute top-20 left-1/2 -translate-x-1/2 bg-zinc-900/95 border border-white/20 text-white px-4 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity pointer-events-none z-50">
@@ -521,39 +572,47 @@
 
   <script src="./app.js?v=3" defer></script>
 
-  <!-- Script para el canal 24/7 en vivo del Hero -->
+  <!-- Script para el canal 24/7 en vivo del Hero (carga diferida para mejor LCP) -->
   <script>
     (function initHeroLiveStream() {
       const video = document.getElementById('hero-live-video');
       const muteBtn = document.getElementById('btn-hero-mute');
       const muteIcon = document.getElementById('hero-mute-icon');
       const muteLabel = document.getElementById('hero-mute-label');
+      const playBtn = document.getElementById('btn-hero-play');
 
       if (!video) return;
 
-      // URL .m3u8 del canal 24/7 que se mostrará en el Hero
       const HERO_STREAM_URL = 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8';
+      let streamLoaded = false;
 
-      // Compatible con Mobile (Safari/iOS nativo) y Desktop (Chrome/Edge/Android vía HLS.js)
-      if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = HERO_STREAM_URL;
-        video.play().catch(() => {});
-      } else if (window.Hls && Hls.isSupported()) {
-        const hls = new Hls({
-          enableWorker: true,
-          lowLatencyMode: true,
-          maxBufferLength: 10
-        });
-        hls.loadSource(HERO_STREAM_URL);
-        hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      function startHeroStream() {
+        if (streamLoaded) return;
+        streamLoaded = true;
+        if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = HERO_STREAM_URL;
           video.play().catch(() => {});
-        });
+        } else if (window.Hls && Hls.isSupported()) {
+          const hls = new Hls({
+            enableWorker: true,
+            lowLatencyMode: true,
+            maxBufferLength: 10
+          });
+          hls.loadSource(HERO_STREAM_URL);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            video.play().catch(() => {});
+          });
+        }
       }
 
-      // Botón para activar / silenciar audio del Hero
+      if (playBtn) {
+        playBtn.addEventListener('click', startHeroStream);
+      }
+
       if (muteBtn) {
         muteBtn.addEventListener('click', () => {
+          startHeroStream();
           video.muted = !video.muted;
           if (muteLabel) muteLabel.textContent = video.muted ? 'Activar audio' : 'Silenciar';
           if (muteIcon) muteIcon.setAttribute('data-lucide', video.muted ? 'volume-x' : 'volume-2');
@@ -561,7 +620,6 @@
         });
       }
 
-      // Pausa automática del Hero al entrar a TV en Vivo o al reproductor VOD
       const liveStage = document.getElementById('live-stage');
       const vodPlayer = document.getElementById('vod-player-view');
       const observer = new MutationObserver(() => {
@@ -573,7 +631,7 @@
           if (muteLabel) muteLabel.textContent = 'Activar audio';
           if (muteIcon) muteIcon.setAttribute('data-lucide', 'volume-x');
           if (window.lucide) lucide.createIcons();
-        } else {
+        } else if (streamLoaded) {
           video.play().catch(() => {});
         }
       });
