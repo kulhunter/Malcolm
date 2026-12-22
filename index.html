@@ -4,22 +4,199 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <title>TEVE.cl — TV en Vivo 24/7 y Streaming Gratis</title>
-  <meta name="description" content="TV en vivo gratuita 24/7 en español, inglés y Chile, más series y cine On Demand en TEVE.cl.">
+  <title>TEVE.cl — Netflix Gratis y TV en Vivo 24/7</title>
+  <meta name="description" content="TEVE.cl: series y cine On Demand gratuitos más de 2.800 canales de TV en vivo 24/7 en español, Chile e inglés.">
 
   <link rel="preload" as="image" href="./fondomalcolm.webp" fetchpriority="high">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=3">
 </head>
-<body class="bg-[#07090d] text-slate-100 min-h-screen">
-  <a href="#main-stage" class="visually-hidden">Ir al contenido principal</a>
+<body class="bg-[#0f0f0f] text-white min-h-screen flex flex-col">
+  <a href="#main-content" class="visually-hidden">Ir al contenido principal</a>
   <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 
-  <main id="main-stage" class="tv-stage">
-    <!-- CAPA DE VIDEO EN VIVO (SIEMPRE DETRÁS EN MODO TV) -->
-    <div id="live-video-layer" class="live-video-layer">
+  <!-- =========================================================
+       1. VISTA PRINCIPAL ESTILO NETFLIX (INICIO / VOD + ACCESO TV 24/7)
+       ========================================================= -->
+  <div id="home-view" class="flex-grow flex flex-col">
+    <!-- Navbar Global Netflix-style -->
+    <header class="fixed top-0 inset-x-0 z-30 bg-gradient-to-b from-black/95 via-black/65 to-transparent px-4 md:px-10 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4 md:gap-7">
+        <a href="#main-content" id="brand-home-link" class="font-black text-xl md:text-2xl tracking-tighter flex items-center gap-2 text-white">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-yellow-400 text-black font-black text-xs">TV</span>
+          <span>TEVE<span class="text-yellow-400">.cl</span></span>
+        </a>
+
+        <nav aria-label="Navegación principal" class="flex items-center gap-1.5 sm:gap-2 bg-black/50 border border-white/10 rounded-full p-1 backdrop-blur-md">
+          <button type="button" id="nav-tab-vod" class="px-3.5 py-1.5 rounded-full bg-white text-black text-xs md:text-sm font-bold transition inline-flex items-center gap-1.5">
+            <i data-lucide="clapperboard" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Series y Cine</span>
+          </button>
+          <button type="button" id="nav-tab-live" class="px-3.5 py-1.5 rounded-full text-slate-200 hover:text-white hover:bg-white/10 text-xs md:text-sm font-bold transition inline-flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-red-500"></span>
+            <span>TV en Vivo 24/7</span>
+            <span id="nav-live-count" class="hidden sm:inline text-[11px] text-yellow-400 font-extrabold">(2.808)</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="hidden md:flex items-center gap-6 text-xs md:text-sm font-semibold text-gray-300">
+        <a href="https://dantagle.cl" target="_blank" rel="noopener" class="hover:text-white transition">dantagle.cl</a>
+        <a href="https://linkedin.com/in/dantagle" target="_blank" rel="noopener" class="hover:text-white transition">LinkedIn</a>
+        <a href="https://behance.net/dantagle" target="_blank" rel="noopener" class="hover:text-white transition">Behance</a>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-grow flex flex-col">
+      <!-- Hero Banner Cinematográfico (estilo original de kulhunter/Malcolm) -->
+      <section class="relative w-full min-h-[500px] md:min-h-[580px] flex items-end bg-[#0f0f0f] pt-24 pb-10 md:pb-14">
+        <div class="absolute inset-0">
+          <img src="./fondomalcolm.webp" alt="Malcolm in the Middle" fetchpriority="high" class="w-full h-full object-cover object-top opacity-65 md:opacity-55">
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0f0f0f] via-[#0f0f0f]/75 md:via-[#0f0f0f]/35 to-transparent"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-[#0f0f0f] via-[#0f0f0f]/55 to-transparent hidden md:block"></div>
+        </div>
+
+        <div class="relative z-10 w-full px-4 md:px-14 max-w-4xl flex flex-col items-center md:items-start text-center md:text-left">
+          <img src="./logomalcolm.webp" alt="Malcolm in the Middle" class="w-60 sm:w-72 md:w-96 mb-4 drop-shadow-2xl object-contain">
+
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 md:gap-3 text-xs md:text-sm font-semibold text-gray-300 mb-3">
+            <span class="text-green-400 font-bold">98% MATCH</span>
+            <span>2000–2026</span>
+            <span class="border border-gray-500 bg-black/50 px-1.5 py-0.5 rounded text-[11px]">TV-14</span>
+            <span>7 Temporadas · 151 Episodios</span>
+            <span>Comedia</span>
+            <span class="bg-gray-800/80 border border-gray-600 px-1.5 py-0.5 rounded inline-flex items-center gap-1">
+              <i data-lucide="message-square" class="w-3 h-3" aria-hidden="true"></i> CC
+            </span>
+          </div>
+
+          <p class="text-xs sm:text-sm md:text-base text-gray-200 mb-6 max-w-2xl font-medium leading-relaxed pretty-text">
+            A Malcolm, un niño de nueve años a quien le gusta andar en patineta y pasar el rato con su mejor amigo Stevie, le cambia la vida cuando lo obligan a entrar en la clase de “talentosos” mientras sus padres, Lois y Hal, luchan por mantener el caos familiar bajo control.
+          </p>
+
+          <div class="flex flex-col sm:flex-row w-full sm:w-auto gap-3">
+            <button type="button" id="btn-hero-play" class="bg-white text-black py-3 px-7 rounded-md flex items-center justify-center gap-2 hover:bg-gray-200 transition shadow-xl font-bold text-sm md:text-base">
+              <i data-lucide="play" class="w-5 h-5 fill-black" aria-hidden="true"></i>
+              <span id="hero-play-label">REPRODUCIR</span>
+            </button>
+            <button type="button" id="btn-hero-live-tv" class="bg-yellow-400 text-black py-3 px-7 rounded-md flex items-center justify-center gap-2 hover:bg-yellow-300 transition shadow-xl font-extrabold text-sm md:text-base">
+              <i data-lucide="tv" class="w-5 h-5" aria-hidden="true"></i>
+              <span>EXPLORAR TV EN VIVO 24/7</span>
+            </button>
+            <button type="button" id="btn-hero-malcolm-247" class="bg-white/15 hover:bg-white/25 border border-white/20 text-white py-3 px-5 rounded-md flex items-center justify-center gap-2 transition font-bold text-sm">
+              <i data-lucide="radio" class="w-4 h-4 text-red-400" aria-hidden="true"></i>
+              <span>Malcolm 24/7</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Accesos rápidos a canales 24/7 (Puente directo entre Netflix y ZappingTV) -->
+      <section aria-labelledby="live-shortcuts-heading" class="px-4 md:px-14 pb-8">
+        <div class="flex items-center justify-between gap-4 mb-3">
+          <h1 id="live-shortcuts-heading" class="text-sm md:text-base font-extrabold tracking-wider uppercase text-gray-300 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-red-500"></span>
+            TV en Vivo 24/7 · Acceso Rápido
+          </h1>
+          <button type="button" id="btn-see-all-channels" class="text-xs md:text-sm font-bold text-yellow-400 hover:text-yellow-300 transition inline-flex items-center gap-1">
+            <span>Ver todos los canales</span>
+            <i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <button type="button" data-quick-channel="virtual-malcolm-247" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
+            <span class="text-[10px] font-black uppercase tracking-wider text-yellow-400">001 · EN VIVO</span>
+            <span class="block text-sm font-bold text-white mt-1">Malcolm 24/7</span>
+            <span class="block text-xs text-gray-400 mt-0.5">Maratón continuo</span>
+          </button>
+          <button type="button" data-quick-lang="cl" data-quick-cat="Todas" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
+            <span class="text-[10px] font-black uppercase tracking-wider text-red-400">🇨🇱 CHILE</span>
+            <span class="block text-sm font-bold text-white mt-1">TV Abierta y Noticias</span>
+            <span class="block text-xs text-gray-400 mt-0.5">182 señales activas</span>
+          </button>
+          <button type="button" data-quick-lang="es" data-quick-cat="Cine" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
+            <span class="text-[10px] font-black uppercase tracking-wider text-sky-400">🎬 ESPAÑOL</span>
+            <span class="block text-sm font-bold text-white mt-1">Cine 24/7</span>
+            <span class="block text-xs text-gray-400 mt-0.5">Películas todo el día</span>
+          </button>
+          <button type="button" data-quick-lang="es" data-quick-cat="Series" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
+            <span class="text-[10px] font-black uppercase tracking-wider text-emerald-400">📺 LATINO / ES</span>
+            <span class="block text-sm font-bold text-white mt-1">Series y Comedia</span>
+            <span class="block text-xs text-gray-400 mt-0.5">Pluto, Plex, Rakuten</span>
+          </button>
+          <button type="button" data-quick-lang="all" data-quick-cat="Música" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
+            <span class="text-[10px] font-black uppercase tracking-wider text-purple-400">🎵 MÚSICA</span>
+            <span class="block text-sm font-bold text-white mt-1">Videoclips y Chill</span>
+            <span class="block text-xs text-gray-400 mt-0.5">566 canales musicales</span>
+          </button>
+          <button type="button" data-quick-lang="en" data-quick-cat="Todas" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
+            <span class="text-[10px] font-black uppercase tracking-wider text-amber-300">🇺🇸 INGLÉS</span>
+            <span class="block text-sm font-bold text-white mt-1">Canales en Inglés</span>
+            <span class="block text-xs text-gray-400 mt-0.5">Cine, Docs, Tech</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Episodios de Malcolm (estilo original Netflix con portadas locales) -->
+      <section aria-labelledby="malcolm-heading" class="px-4 md:px-14 pb-12">
+        <h2 id="malcolm-heading" class="text-sm md:text-base font-bold text-gray-400 tracking-wider uppercase mb-3">
+          EPISODIOS · MALCOLM IN THE MIDDLE
+        </h2>
+
+        <div id="season-tabs" class="flex gap-4 md:gap-8 overflow-x-auto pb-2 scrollbar-hide border-b border-gray-800/70 items-center mb-5">
+          <!-- Inyectado por app.js -->
+        </div>
+
+        <div id="episode-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+          <!-- Inyectado por app.js -->
+        </div>
+      </section>
+
+      <!-- Colecciones Clásicas de Archive.org (de ArchiveTV) -->
+      <section aria-labelledby="archive-movies-heading" class="px-4 md:px-14 pb-10">
+        <h2 id="archive-movies-heading" class="text-sm md:text-base font-bold text-gray-400 tracking-wider uppercase mb-3">
+          CINE CLÁSICO GRATUITO (ARCHIVE.ORG)
+        </h2>
+        <div id="archive-rail-movies" class="flex gap-4 overflow-x-auto scrollbar-hide pb-2">
+          <p class="text-sm text-gray-400">Cargando catálogo clásico...</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="archive-anim-heading" class="px-4 md:px-14 pb-10">
+        <h2 id="archive-anim-heading" class="text-sm md:text-base font-bold text-gray-400 tracking-wider uppercase mb-3">
+          ANIMACIÓN Y CARICATURAS CLÁSICAS (ARCHIVE.ORG)
+        </h2>
+        <div id="archive-rail-animation" class="flex gap-4 overflow-x-auto scrollbar-hide pb-2">
+          <p class="text-sm text-gray-400">Cargando animación clásica...</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="archive-tv-heading" class="px-4 md:px-14 pb-14">
+        <h2 id="archive-tv-heading" class="text-sm md:text-base font-bold text-gray-400 tracking-wider uppercase mb-3">
+          SERIES CLÁSICAS DE TV (ARCHIVE.ORG)
+        </h2>
+        <div id="archive-rail-tv" class="flex gap-4 overflow-x-auto scrollbar-hide pb-2">
+          <p class="text-sm text-gray-400">Cargando series clásicas...</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="w-full bg-[#050505] text-gray-500 text-xs text-center py-10 px-6 mt-auto border-t border-gray-800/50">
+      <div class="max-w-4xl mx-auto flex flex-col gap-1.5">
+        <p>TEVE.cl — Reproductor gratuito de señales públicas 24/7 y archivos abiertos de <a href="https://archive.org" target="_blank" rel="noopener" class="text-gray-300 hover:text-white underline">archive.org</a>.</p>
+        <p>Subtítulos en español y proyecto curado por <a href="https://dantagle.cl" target="_blank" rel="noopener" class="text-gray-300 hover:text-white underline">dantagle.cl</a>.</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       2. MODO TV EN VIVO 24/7 (INTERFAZ ZAPPINGTV CORREGIDA)
+       ========================================================= -->
+  <section id="live-stage" class="live-stage is-hidden" aria-label="Televisión en vivo 24/7">
+    <div class="live-video-layer">
       <video
         id="live-video"
         playsinline
@@ -32,148 +209,144 @@
         <track id="live-track" label="Español" kind="subtitles" srclang="es" src="">
       </video>
 
-      <!-- Estado de carga / error amigable sobre el video -->
       <div id="stream-status-banner" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none p-6 z-10">
         <div class="bg-black/85 border border-white/15 backdrop-blur-md rounded-2xl px-6 py-5 max-w-md text-center pointer-events-auto shadow-2xl">
           <p id="stream-status-title" class="text-base font-bold text-white mb-1">Conectando señal...</p>
-          <p id="stream-status-desc" class="text-sm text-slate-300 mb-4 pretty-text">Cargando transmisión 24/7.</p>
-          <div class="flex items-center justify-center gap-3">
-            <button type="button" id="btn-retry-stream" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-semibold text-white transition">
-              Reintentar
-            </button>
-            <button type="button" id="btn-next-working" class="px-4 py-2 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-sm font-bold text-black transition">
-              Siguiente canal ↓
-            </button>
+          <p id="stream-status-desc" class="text-sm text-gray-300 mb-4 pretty-text">Cargando transmisión 24/7.</p>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button type="button" id="btn-retry-stream" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-semibold text-white transition">Reintentar</button>
+            <button type="button" id="btn-next-working" class="px-4 py-2 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-sm font-bold text-black transition">Siguiente canal ↓</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- HUD FLOTANTE DISCRETO CUANDO VES PANTALLA COMPLETA -->
+    <!-- HUD flotante cuando ves el canal a pantalla completa (con botón directo para volver a VOD) -->
     <div id="floating-hud" class="floating-hud is-idle">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <button type="button" id="btn-open-guide" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-sm shadow-lg transition">
-            <i data-lucide="layout-list" class="w-4 h-4" aria-hidden="true"></i>
-            <span>Guía [ESC]</span>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" id="btn-hud-back-vod" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs md:text-sm transition">
+            <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Series / VOD</span>
           </button>
-          <div class="min-w-0">
+          <button type="button" id="btn-open-guide" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-xs md:text-sm shadow-lg transition">
+            <i data-lucide="layout-list" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Canales [ESC]</span>
+          </button>
+          <div class="min-w-0 pl-1">
             <div class="flex items-center gap-2">
               <span id="hud-ch-num" class="text-yellow-400 font-extrabold text-sm tabular-nums">001</span>
-              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-red-600/90 text-white px-2 py-0.5 rounded-full">
-                <span class="w-1.5 h-1.5 rounded-full bg-white"></span> En vivo
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-red-600 text-white px-2 py-0.5 rounded-full">
+                En vivo
               </span>
             </div>
-            <p id="hud-ch-name" class="text-sm md:text-base font-bold text-white truncate">TEVE.cl</p>
-            <p id="hud-ch-program" class="text-xs text-slate-300 truncate">Transmisión 24/7</p>
+            <p id="hud-ch-name" class="text-sm font-bold text-white truncate">TEVE.cl</p>
+            <p id="hud-ch-program" class="text-xs text-gray-300 truncate">Transmisión 24/7</p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btn-hud-prev" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition" aria-label="Canal anterior">
+          <button type="button" id="btn-hud-prev" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm transition" aria-label="Canal anterior">
             <i data-lucide="chevron-up" class="w-4 h-4" aria-hidden="true"></i>
           </button>
-          <button type="button" id="btn-hud-next" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition" aria-label="Siguiente canal">
+          <button type="button" id="btn-hud-next" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm transition" aria-label="Siguiente canal">
             <i data-lucide="chevron-down" class="w-4 h-4" aria-hidden="true"></i>
           </button>
-          <button type="button" id="btn-hud-fav" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition inline-flex items-center gap-1.5" aria-label="Agregar o quitar de favoritos" aria-pressed="false">
+          <button type="button" id="btn-hud-fav" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm transition" aria-label="Favorito" aria-pressed="false">
             <i data-lucide="heart" class="w-4 h-4" aria-hidden="true"></i>
           </button>
-          <button type="button" id="btn-hud-mute" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition inline-flex items-center gap-1.5">
+          <button type="button" id="btn-hud-mute" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs md:text-sm font-semibold transition inline-flex items-center gap-1.5">
             <i data-lucide="volume-x" class="w-4 h-4" aria-hidden="true"></i>
             <span id="hud-mute-label" class="hidden sm:inline">Activar sonido</span>
           </button>
-          <button type="button" id="btn-hud-fullscreen" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition" aria-label="Pantalla completa">
+          <button type="button" id="btn-hud-fullscreen" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm transition" aria-label="Pantalla completa">
             <i data-lucide="maximize-2" class="w-4 h-4" aria-hidden="true"></i>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- GUÍA ESTILO ZAPPINGTV (OSD) -->
-    <section id="zapping-osd" class="zapping-osd" aria-label="Guía de canales en vivo">
-      <!-- Top Bar -->
-      <header class="w-full max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
-        <div class="flex items-center gap-3">
-          <button type="button" id="btn-close-osd" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition text-xs font-bold tracking-wider" aria-label="Ocultar guía y ver pantalla completa">
+    <!-- Guía OSD estilo ZappingTV (siempre dentro de 100dvh, nunca se deforma) -->
+    <div id="zapping-osd" class="zapping-osd">
+      <!-- Top Bar OSD -->
+      <div class="w-full max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10 flex-none">
+        <div class="flex items-center gap-2.5">
+          <button type="button" id="btn-osd-back-vod" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+            <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Volver a VOD</span>
+          </button>
+          <button type="button" id="btn-close-osd" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 text-xs font-bold transition" aria-label="Ocultar guía y ver pantalla completa">
             <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
             <span>[ESC]</span>
           </button>
-          <h1 class="text-lg md:text-xl font-black tracking-tight flex items-center gap-2 text-white">
-            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-yellow-400 text-black font-black text-sm">TV</span>
+          <span class="font-black text-lg tracking-tight hidden sm:inline-flex items-center gap-1.5 ml-1">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-yellow-400 text-black text-xs font-black">TV</span>
             <span>TEVE<span class="text-yellow-400">.cl</span></span>
-          </h1>
-          <span id="total-channels-badge" class="hidden sm:inline-flex text-xs font-semibold text-slate-300 bg-white/10 px-2.5 py-1 rounded-full">
-            Cargando canales...
           </span>
         </div>
 
-        <!-- Buscador -->
         <search class="flex-1 min-w-[200px] max-w-md">
           <div class="relative flex items-center">
-            <label for="channel-search" class="visually-hidden">Buscar canal 24/7 por nombre, país o categoría</label>
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" aria-hidden="true"></i>
+            <label for="channel-search" class="visually-hidden">Buscar canal 24/7</label>
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 pointer-events-none" aria-hidden="true"></i>
             <input
               id="channel-search"
               type="search"
-              placeholder="Buscar canal (ej: Cine, Chile, MTV, Anime...) [/]"
-              class="w-full bg-white/10 hover:bg-white/15 focus:bg-black/70 text-white placeholder-slate-400 text-sm rounded-xl pl-9 pr-3 py-2 border border-white/10 transition"
+              placeholder="Buscar canal (Cine, Chile, MTV, Anime...) [/]"
+              class="w-full bg-white/10 hover:bg-white/15 focus:bg-black/80 text-white placeholder-gray-400 text-sm rounded-xl pl-9 pr-3 py-2 border border-white/10 transition"
             >
           </div>
         </search>
 
-        <!-- Marca del canal sintonizado arriba a la derecha (como ZappingTV) -->
-        <div class="hidden lg:flex items-center gap-3 text-right">
-          <div>
+        <div class="hidden lg:flex items-center gap-3">
+          <div class="text-right">
             <p id="osd-live-channel-name" class="text-sm font-black uppercase tracking-wide text-white">TEVE.cl Live</p>
-            <p id="osd-live-channel-meta" class="text-xs text-slate-400">24/7 Streaming</p>
+            <p id="osd-live-channel-meta" class="text-xs text-gray-400">24/7 Streaming</p>
           </div>
           <button type="button" id="btn-osd-mute" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
             <i data-lucide="volume-x" class="w-4 h-4" aria-hidden="true"></i>
             <span id="osd-mute-text">Audio</span>
           </button>
         </div>
-      </header>
-
-      <!-- Filtros rápidos de idioma y categoría -->
-      <div class="w-full max-w-7xl mx-auto flex flex-col gap-2 py-3">
-        <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-0.5" role="group" aria-label="Filtrar por idioma">
-          <button type="button" data-lang="all" class="filter-lang-btn px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-yellow-400 text-black transition">Todos</button>
-          <button type="button" data-lang="cl" class="filter-lang-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white/10 text-slate-200 hover:bg-white/20 transition">Chile</button>
-          <button type="button" data-lang="es" class="filter-lang-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white/10 text-slate-200 hover:bg-white/20 transition">Español / Latam</button>
-          <button type="button" data-lang="en" class="filter-lang-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white/10 text-slate-200 hover:bg-white/20 transition">Inglés</button>
-          <button type="button" data-lang="multi" class="filter-lang-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white/10 text-slate-200 hover:bg-white/20 transition">Internacional</button>
-        </div>
-        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-0.5" role="group" aria-label="Filtrar por categoría">
-          <!-- Inyectado dinámicamente -->
-        </div>
       </div>
 
-      <!-- Cuerpo Principal ZappingTV: Rail Izquierdo | Dial Vertical | Tarjeta Preview + Info -->
-      <div class="w-full max-w-7xl mx-auto flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[150px_minmax(230px,290px)_1fr] gap-4 md:gap-6 items-stretch pt-1">
-        <!-- 1. Navegación lateral izquierda -->
-        <nav aria-label="Modos de TEVE" class="flex md:flex-col gap-2 overflow-x-auto md:overflow-visible scrollbar-hide md:border-r md:border-white/10 md:pr-4 justify-start md:justify-center">
-          <button type="button" data-mode="live" class="mode-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-white bg-white/12 transition whitespace-nowrap" aria-current="page">
-            <i data-lucide="tv" class="w-5 h-5 text-yellow-400" aria-hidden="true"></i>
+      <!-- Filtros idioma y categoría -->
+      <div class="w-full max-w-7xl mx-auto flex flex-col gap-2 py-2.5 flex-none">
+        <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide" role="group" aria-label="Filtrar por idioma">
+          <button type="button" data-lang="all" class="filter-lang-btn px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-yellow-400 text-black transition">Todos</button>
+          <button type="button" data-lang="cl" class="filter-lang-btn px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-white/10 text-gray-200 hover:bg-white/20 transition">Chile</button>
+          <button type="button" data-lang="es" class="filter-lang-btn px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-white/10 text-gray-200 hover:bg-white/20 transition">Español / Latam</button>
+          <button type="button" data-lang="en" class="filter-lang-btn px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-white/10 text-gray-200 hover:bg-white/20 transition">Inglés</button>
+          <button type="button" data-lang="multi" class="filter-lang-btn px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-white/10 text-gray-200 hover:bg-white/20 transition">Internacional</button>
+        </div>
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto scrollbar-hide" role="group" aria-label="Filtrar por categoría"></div>
+      </div>
+
+      <!-- Grid principal ZappingTV acotado (min-h-0 + overflow-hidden) -->
+      <div class="w-full max-w-7xl mx-auto zapping-body-grid pt-1">
+        <!-- Col 1: Modos -->
+        <nav aria-label="Secciones de TV en vivo" class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible scrollbar-hide md:border-r md:border-white/10 md:pr-3 md:justify-center">
+          <button type="button" data-mode="live" class="mode-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold text-white bg-white/12 transition whitespace-nowrap" aria-current="page">
+            <i data-lucide="tv" class="w-4 h-4 text-yellow-400" aria-hidden="true"></i>
             <span>Canales</span>
           </button>
-          <button type="button" data-mode="favorites" class="mode-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/10 transition whitespace-nowrap">
-            <i data-lucide="heart" class="w-5 h-5" aria-hidden="true"></i>
+          <button type="button" data-mode="favorites" class="mode-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-white/10 transition whitespace-nowrap">
+            <i data-lucide="heart" class="w-4 h-4" aria-hidden="true"></i>
             <span>Favoritos</span>
           </button>
-          <button type="button" data-mode="popular" class="mode-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/10 transition whitespace-nowrap">
-            <i data-lucide="flame" class="w-5 h-5" aria-hidden="true"></i>
+          <button type="button" data-mode="popular" class="mode-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-white/10 transition whitespace-nowrap">
+            <i data-lucide="flame" class="w-4 h-4" aria-hidden="true"></i>
             <span>Más vistos</span>
           </button>
-          <button type="button" data-mode="vod" class="mode-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/10 transition whitespace-nowrap">
-            <i data-lucide="clapperboard" class="w-5 h-5" aria-hidden="true"></i>
-            <span>On Demand</span>
+          <button type="button" data-mode="vod" class="mode-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-yellow-300 hover:text-black hover:bg-yellow-400 transition whitespace-nowrap md:mt-3 border border-yellow-400/30">
+            <i data-lucide="clapperboard" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Series / VOD</span>
           </button>
         </nav>
 
-        <!-- 2. Ruleta vertical de canales -->
-        <div class="min-h-0 flex flex-col">
-          <div class="flex items-center justify-between text-xs text-slate-400 px-2 pb-2">
+        <!-- Col 2: Ruleta de canales con scroll interno -->
+        <div class="min-h-0 flex flex-col overflow-hidden">
+          <div class="flex items-center justify-between text-xs text-gray-400 px-2 pb-1.5 flex-none">
             <span id="dial-list-label">Canales 24/7</span>
             <span id="dial-count" class="tabular-nums">0</span>
           </div>
@@ -181,30 +354,25 @@
             id="channel-dial"
             role="listbox"
             aria-label="Lista de canales 24/7"
-            class="flex-1 min-h-[220px] overflow-y-auto custom-scroll space-y-1 pr-1"
-          >
-            <!-- Renderizado por app.js -->
-          </div>
+            class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1 pr-1"
+          ></div>
         </div>
 
-        <!-- 3. Tarjeta Preview Central + Info "AHORA" estilo ZappingTV -->
-        <div class="flex flex-col justify-center min-w-0">
-          <div id="preview-panel" class="grid grid-cols-1 lg:grid-cols-[minmax(220px,340px)_1fr] gap-5 items-center bg-white/[0.03] border border-white/10 rounded-2xl p-4 md:p-5 min-w-0">
-            <!-- Tarjeta con borde amarillo -->
-            <div class="preview-card aspect-video flex items-center justify-center group">
-              <img id="preview-poster" src="./fondomalcolm.webp" alt="" class="absolute inset-0 w-full h-full object-cover opacity-55">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/30"></div>
-
+        <!-- Col 3: Preview Card + Info (usa container query .preview-col, nunca se deforma ni aplasta el texto) -->
+        <div class="preview-col custom-scroll">
+          <div id="preview-panel" class="preview-panel">
+            <div class="preview-card flex items-center justify-center">
+              <img id="preview-poster" src="./fondomalcolm.webp" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/30"></div>
               <span class="absolute top-3 left-3 z-10 bg-yellow-400 text-black text-[11px] font-black tracking-wider px-2.5 py-0.5 rounded-md uppercase shadow">
                 AHORA
               </span>
-
-              <div class="relative z-10 flex flex-col items-center gap-2 px-4 text-center">
-                <img id="preview-logo" src="" alt="" class="hidden max-h-14 max-w-[160px] object-contain drop-shadow-lg">
+              <div class="relative z-10 flex flex-col items-center gap-3 px-4 text-center">
+                <img id="preview-logo" src="" alt="" class="hidden max-h-14 max-w-[170px] object-contain drop-shadow-xl">
                 <button
                   type="button"
                   id="btn-tune-selected"
-                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/95 hover:bg-yellow-400 text-black font-extrabold text-sm shadow-2xl transition"
+                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-yellow-400 text-black font-extrabold text-sm shadow-2xl transition"
                 >
                   <i data-lucide="play" class="w-4 h-4 fill-black" aria-hidden="true"></i>
                   <span>Sintonizar</span>
@@ -212,172 +380,86 @@
               </div>
             </div>
 
-            <!-- Detalles a la derecha (como ZappingTV) -->
-            <div class="flex flex-col gap-3 min-w-0">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-yellow-400 mb-1">
-                    <span id="preview-number" class="tabular-nums">#001</span>
-                    <span aria-hidden="true">·</span>
-                    <span id="preview-category">Series 24/7</span>
-                    <span aria-hidden="true">·</span>
-                    <span id="preview-lang" class="uppercase">ES</span>
-                  </div>
-                  <h2 id="preview-title" class="text-xl md:text-2xl font-black text-white balance-heading truncate">
-                    Malcolm 24/7
-                  </h2>
-                  <p id="preview-program" class="text-sm text-slate-300 mt-0.5 line-clamp-2 pretty-text">
-                    Maratón continuo sincronizado en vivo
-                  </p>
+            <div class="flex-1 min-w-0 w-full flex flex-col gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-yellow-400 mb-1">
+                  <span id="preview-number" class="tabular-nums">#001</span>
+                  <span aria-hidden="true">·</span>
+                  <span id="preview-category">Comedia</span>
+                  <span aria-hidden="true">·</span>
+                  <span id="preview-lang" class="uppercase">Español</span>
                 </div>
+                <h2 id="preview-title" class="text-xl md:text-2xl font-black text-white balance-heading break-words">
+                  Malcolm 24/7
+                </h2>
+                <p id="preview-program" class="text-sm text-gray-300 mt-1 pretty-text">
+                  Maratón continuo sincronizado en vivo
+                </p>
               </div>
 
-              <!-- Horario y barra blanca estilo ZappingTV -->
               <div class="space-y-1.5">
-                <div class="flex items-center justify-between text-xs font-semibold text-slate-300 tabular-nums">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-gray-300 tabular-nums">
                   <span id="preview-time-range">24/7 EN VIVO</span>
-                  <span id="preview-network" class="text-slate-400">TEVE.cl</span>
+                  <span id="preview-network" class="text-gray-400">TEVE.cl</span>
                 </div>
                 <div class="epg-progress-track" aria-hidden="true">
                   <div id="preview-progress-bar" class="epg-progress-fill" style="width: 65%"></div>
                 </div>
               </div>
 
-              <!-- Acciones rápidas -->
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 <button type="button" id="btn-preview-fav" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition" aria-pressed="false">
                   <i data-lucide="heart" class="w-4 h-4" aria-hidden="true"></i>
                   <span id="preview-fav-text">Favorito</span>
                 </button>
-                <button type="button" id="btn-preview-hide" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-red-500/20 text-xs font-semibold text-slate-300 hover:text-red-200 transition">
+                <button type="button" id="btn-preview-hide" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-red-500/20 text-xs font-semibold text-gray-300 hover:text-red-200 transition">
                   <i data-lucide="eye-off" class="w-4 h-4" aria-hidden="true"></i>
                   <span>Ocultar canal</span>
                 </button>
               </div>
-              <p class="text-[11px] text-slate-400 hidden sm:block">
-                Atajos: <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">↑</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">↓</kbd> cambiar · <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">Enter</kbd> pantalla completa · <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">ESC</kbd> ocultar guía
+
+              <p class="text-[11px] text-gray-400 hidden sm:block">
+                Atajos: <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-gray-200">↑</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-gray-200">↓</kbd> cambiar · <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-gray-200">Enter</kbd> pantalla completa · <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-gray-200">ESC</kbd> ocultar guía
               </p>
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- MODO ON DEMAND (NETFLIX: MALCOLM + ARCHIVE.ORG) -->
-    <section id="vod-view" class="hidden relative z-30 min-h-screen bg-[#0b0e14] text-white flex flex-col">
-      <header class="sticky top-0 z-40 bg-[#0b0e14]/90 backdrop-blur-md border-b border-white/10 px-4 md:px-10 py-3 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <button type="button" id="btn-vod-back-tv" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-xs md:text-sm transition">
-            <i data-lucide="tv" class="w-4 h-4" aria-hidden="true"></i>
-            <span>Volver a TV 24/7</span>
-          </button>
-          <span class="font-black text-lg tracking-tight">TEVE<span class="text-yellow-400">.cl</span> <span class="text-xs font-semibold text-slate-400 ml-1">On Demand</span></span>
-        </div>
-        <div class="flex items-center gap-3 text-xs font-semibold text-slate-300">
-          <a href="https://dantagle.cl" target="_blank" rel="noopener" class="hover:text-white transition">dantagle.cl</a>
-        </div>
-      </header>
-
-      <!-- Hero Malcolm -->
-      <div class="relative w-full min-h-[380px] md:min-h-[460px] flex items-end overflow-hidden bg-black">
-        <img src="./fondomalcolm.webp" alt="Malcolm in the Middle" class="absolute inset-0 w-full h-full object-cover object-top opacity-55">
-        <div class="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/55 to-transparent"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-[#0b0e14] via-[#0b0e14]/60 to-transparent"></div>
-
-        <div class="relative z-10 w-full max-w-6xl mx-auto px-4 md:px-10 py-8 md:py-12">
-          <img src="./logomalcolm.webp" alt="Malcolm in the Middle" class="w-56 sm:w-72 md:w-80 mb-4 object-contain drop-shadow-2xl">
-          <div class="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-slate-300 mb-3">
-            <span class="text-emerald-400 font-bold">7 Temporadas · 151 Episodios</span>
-            <span class="border border-white/25 px-1.5 py-0.5 rounded text-[11px]">TV-14</span>
-            <span>Comedia</span>
-            <span class="bg-white/10 px-2 py-0.5 rounded">Subtítulos ES / EN</span>
-          </div>
-          <p class="text-sm md:text-base text-slate-200 max-w-2xl mb-6 pretty-text">
-            A Malcolm, un niño genio en patineta, le cambia la vida cuando lo obligan a entrar a la clase de talentosos mientras su disfuncional familia lucha por sobrevivir al caos diario.
-          </p>
-          <div class="flex flex-wrap gap-3">
-            <button type="button" id="btn-vod-play-malcolm" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-slate-200 text-black font-bold text-sm transition shadow-xl">
-              <i data-lucide="play" class="w-5 h-5 fill-black" aria-hidden="true"></i>
-              <span id="vod-play-label">Reproducir S01E01</span>
-            </button>
-            <button type="button" id="btn-vod-malcolm-247" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-yellow-400/15 hover:bg-yellow-400/25 border border-yellow-400/50 text-yellow-300 font-bold text-sm transition">
-              <i data-lucide="radio" class="w-4 h-4" aria-hidden="true"></i>
-              <span>Ver canal Malcolm 24/7 en vivo</span>
-            </button>
-          </div>
-        </div>
+  <!-- =========================================================
+       3. REPRODUCTOR DEDICADO PARA EPISODIOS VOD (MALCOLM)
+       ========================================================= -->
+  <section id="vod-player-view" class="hidden fixed inset-0 z-50 bg-black flex-col" aria-label="Reproductor de episodios">
+    <div id="vod-sync-toast" class="absolute top-20 left-1/2 -translate-x-1/2 bg-zinc-900/95 border border-white/20 text-white px-4 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity pointer-events-none z-50">
+      Sincronización: 0.0s
+    </div>
+    <div class="flex items-center justify-between gap-4 p-4 bg-gradient-to-b from-black/90 to-transparent z-20">
+      <button type="button" id="btn-vod-close-player" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">
+        <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Volver al catálogo</span>
+      </button>
+      <div class="text-center min-w-0">
+        <p id="vod-player-code" class="text-[11px] font-bold tracking-widest text-yellow-400 uppercase">S01E01</p>
+        <h2 id="vod-player-title" class="text-sm md:text-base font-bold text-white truncate">Título</h2>
       </div>
-
-      <!-- Episodios Malcolm -->
-      <div class="w-full max-w-7xl mx-auto px-4 md:px-10 py-6 space-y-10">
-        <section aria-labelledby="malcolm-episodes-heading">
-          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <h2 id="malcolm-episodes-heading" class="text-lg font-extrabold tracking-tight text-white">Episodios de Malcolm</h2>
-          </div>
-          <div id="vod-season-tabs" class="flex gap-3 overflow-x-auto scrollbar-hide pb-3 border-b border-white/10 mb-5">
-            <!-- Temporadas -->
-          </div>
-          <div id="vod-episode-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            <!-- Episodios -->
-          </div>
-        </section>
-
-        <!-- Rieles Archive.org -->
-        <section aria-labelledby="archive-movies-heading">
-          <div class="flex items-center justify-between mb-3">
-            <h2 id="archive-movies-heading" class="text-lg font-extrabold tracking-tight text-white">Cine Clásico (Archive.org)</h2>
-          </div>
-          <div id="archive-rail-movies" class="flex gap-4 overflow-x-auto scrollbar-hide pb-3">
-            <p class="text-sm text-slate-400">Cargando catálogo clásico...</p>
-          </div>
-        </section>
-
-        <section aria-labelledby="archive-animation-heading">
-          <div class="flex items-center justify-between mb-3">
-            <h2 id="archive-animation-heading" class="text-lg font-extrabold tracking-tight text-white">Animación Clásica (Archive.org)</h2>
-          </div>
-          <div id="archive-rail-animation" class="flex gap-4 overflow-x-auto scrollbar-hide pb-3">
-            <p class="text-sm text-slate-400">Cargando animación clásica...</p>
-          </div>
-        </section>
+      <div class="flex items-center gap-1.5 bg-white/10 rounded-full px-3 py-1">
+        <button type="button" id="btn-sub-minus" class="text-xs font-bold px-2 py-1 rounded hover:bg-white/15 transition">-0.5s</button>
+        <span class="text-white/30">|</span>
+        <button type="button" id="btn-sub-plus" class="text-xs font-bold px-2 py-1 rounded hover:bg-white/15 transition">+0.5s</button>
       </div>
-
-      <footer class="mt-auto border-t border-white/10 bg-[#06080c] text-slate-400 text-xs text-center py-8 px-4">
-        <p>TEVE.cl — Agregador gratuito de señales públicas 24/7 y contenido abierto de <a href="https://archive.org" target="_blank" rel="noopener" class="underline hover:text-white">archive.org</a>.</p>
-      </footer>
-    </section>
-
-    <!-- REPRODUCTOR DEDICADO PARA EPISODIOS ON DEMAND -->
-    <section id="vod-player-view" class="hidden fixed inset-0 z-50 bg-black flex-col" aria-label="Reproductor On Demand">
-      <div id="vod-sync-toast" class="absolute top-20 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-white/20 text-white px-4 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity pointer-events-none z-50">
-        Sincronización: 0.0s
-      </div>
-      <div class="flex items-center justify-between gap-4 p-4 bg-gradient-to-b from-black/90 to-transparent z-20">
-        <button type="button" id="btn-vod-close-player" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">
-          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
-          <span>Volver</span>
-        </button>
-        <div class="text-center min-w-0">
-          <p id="vod-player-code" class="text-[11px] font-bold tracking-widest text-yellow-400 uppercase">S01E01</p>
-          <h2 id="vod-player-title" class="text-sm md:text-base font-bold text-white truncate">Título</h2>
-        </div>
-        <div class="flex items-center gap-1.5 bg-white/10 rounded-full px-3 py-1">
-          <button type="button" id="btn-sub-minus" class="text-xs font-bold px-2 py-1 rounded hover:bg-white/15 transition">-0.5s</button>
-          <span class="text-white/30">|</span>
-          <button type="button" id="btn-sub-plus" class="text-xs font-bold px-2 py-1 rounded hover:bg-white/15 transition">+0.5s</button>
-        </div>
-      </div>
-      <div class="flex-1 min-h-0 flex items-center justify-center relative bg-black">
-        <video id="vod-video" controls autoplay playsinline class="w-full h-full max-h-full">
-          <track id="vod-track" label="Subtítulos" kind="subtitles" srclang="es" src="" default>
-        </video>
-        <button type="button" id="btn-vod-next" class="hidden absolute bottom-20 right-6 bg-white hover:bg-slate-200 text-black font-bold px-5 py-2.5 rounded-xl shadow-2xl inline-flex items-center gap-2 transition">
-          <span>Siguiente episodio</span>
-          <i data-lucide="skip-forward" class="w-4 h-4 fill-black" aria-hidden="true"></i>
-        </button>
-      </div>
-    </section>
-  </main>
+    </div>
+    <div class="flex-1 min-h-0 flex items-center justify-center relative bg-black">
+      <video id="vod-video" controls autoplay playsinline class="w-full h-full max-h-full">
+        <track id="vod-track" label="Subtítulos" kind="subtitles" srclang="es" src="" default>
+      </video>
+      <button type="button" id="btn-vod-next" class="hidden absolute bottom-20 right-6 bg-white hover:bg-gray-200 text-black font-bold px-5 py-2.5 rounded-xl shadow-2xl inline-flex items-center gap-2 transition">
+        <span>Siguiente episodio</span>
+        <i data-lucide="skip-forward" class="w-4 h-4 fill-black" aria-hidden="true"></i>
+      </button>
+    </div>
+  </section>
 
   <!-- DIALOG NATIVO PARA ARCHIVE.ORG -->
   <dialog id="archive-dialog" class="vod-dialog" closedby="any" aria-labelledby="archive-dialog-title">
@@ -393,7 +475,7 @@
       <div id="archive-dialog-video-wrap" class="aspect-video w-full rounded-xl overflow-hidden bg-black hidden">
         <iframe id="archive-dialog-iframe" title="Reproductor de Archive.org" class="w-full h-full border-0" allowfullscreen></iframe>
       </div>
-      <p id="archive-dialog-desc" class="text-sm text-slate-300 pretty-text max-h-36 overflow-y-auto custom-scroll"></p>
+      <p id="archive-dialog-desc" class="text-sm text-gray-300 pretty-text max-h-36 overflow-y-auto custom-scroll"></p>
       <div class="flex justify-end gap-3">
         <button type="button" id="btn-archive-play" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-sm transition">
           <i data-lucide="play" class="w-4 h-4 fill-black" aria-hidden="true"></i>
@@ -403,6 +485,6 @@
     </div>
   </dialog>
 
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=3" defer></script>
 </body>
 </html>
