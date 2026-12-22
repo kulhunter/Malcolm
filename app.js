@@ -46,6 +46,7 @@
     currentArchiveId: null,
     hudTimer: null,
     virtualTimer: null,
+    archiveLoaded: false,
   };
 
   const els = {
@@ -238,31 +239,53 @@
   async function init() {
     bindEvents();
 
-    try {
-      const [channelsRes, malcolmRes] = await Promise.all([
-        fetch('./data/channels.json'),
-        fetch('./data/malcolm.json'),
-      ]);
+    // Los canales y el catálogo VOD son independientes: un fallo en uno
+    // nunca debe impedir que la otra sección arranque.
+    const channelsTask = fetch('./data/channels.json')
+      .then((response) => {
+        if (!response.ok) throw new Error(`Canales: HTTP ${response.status}`);
+        return response.json();
+      })
+      .catch((error) => {
+        console.error('No se pudo cargar la guía de canales:', error);
+        return { channels: [], loadError: true };
+      });
 
-      const channelsPayload = channelsRes.ok ? await channelsRes.json() : { channels: [] };
-      state.malcolmEpisodes = malcolmRes.ok ? await malcolmRes.json() : [];
+    const malcolmTask = fetch('./data/malcolm.json')
+      .then((response) => {
+        if (!response.ok) throw new Error(`Malcolm: HTTP ${response.status}`);
+        return response.json();
+      })
+      .catch((error) => {
+        console.error('No se pudo cargar el catálogo de Malcolm:', error);
+        return [];
+      });
 
-      const virtuals = buildVirtualChannels();
-      const liveList = (channelsPayload.channels || []).map((ch) => ({
-        ...ch,
-        id: ch.id || `ch-${ch.number}-${ch.name}`,
-      }));
+    const [channelsPayload, malcolmEpisodes] = await Promise.all([channelsTask, malcolmTask]);
+    state.malcolmEpisodes = Array.isArray(malcolmEpisodes) ? malcolmEpisodes : [];
 
-      state.allChannels = [...virtuals, ...liveList];
-      els.navLiveCount.textContent = `(${state.allChannels.length.toLocaleString('es-CL')})`;
+    const virtuals = buildVirtualChannels();
+    const liveList = Array.isArray(channelsPayload.channels)
+      ? channelsPayload.channels.map((ch) => ({
+          ...ch,
+          id: ch.id || `ch-${ch.number}-${ch.name}`,
+        }))
+      : [];
 
-      initVodMalcolm();
-      renderCategoryPills();
-      applyFilters();
-      loadArchiveCollections();
-    } catch (err) {
-      console.error('Error inicializando TEVE.cl:', err);
+    state.allChannels = [...virtuals, ...liveList];
+    els.navLiveCount.textContent = `(${state.allChannels.length.toLocaleString('es-CL')})`;
+
+    initVodMalcolm();
+    renderCategoryPills();
+    applyFilters();
+
+    if (channelsPayload.loadError) {
+      announce('No se pudo cargar la guía de canales. Puedes volver a intentarlo recargando la página.');
     }
+
+    // La experiencia inicial es TV en vivo. El reproductor parte silenciado
+    // por las restricciones de autoplay de Safari, Chrome y navegadores móviles.
+    enterLiveScreen({ autoTune: false });
 
     refreshIcons();
     startClockUpdater();
@@ -288,6 +311,10 @@
 
     els.liveStage.classList.add('is-hidden');
     els.homeView.classList.remove('hidden');
+    if (!state.archiveLoaded) {
+      state.archiveLoaded = true;
+      loadArchiveCollections();
+    }
 
     els.navTabVod.className = 'px-3.5 py-1.5 rounded-full bg-white text-black text-xs md:text-sm font-bold transition inline-flex items-center gap-1.5';
     els.navTabLive.className = 'px-3.5 py-1.5 rounded-full text-slate-200 hover:text-white hover:bg-white/10 text-xs md:text-sm font-bold transition inline-flex items-center gap-1.5';
@@ -420,7 +447,7 @@
       state.highlightedId = list[0].id;
     }
 
-    const renderSlice = state.searchQuery ? list : list.slice(0, state.dialLimit);
+    const renderSlice = list.slice(0, state.dialLimit);
 
     let html = renderSlice
       .map((ch) => {
@@ -456,7 +483,7 @@
       })
       .join('');
 
-    if (!state.searchQuery && list.length > state.dialLimit) {
+    if (list.length > renderSlice.length) {
       html += `
         <button type="button" id="btn-load-more-dial" class="w-full py-2.5 mt-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-yellow-400 transition">
           Cargar más canales (${list.length - state.dialLimit} restantes)
@@ -573,10 +600,10 @@
     }
     els.liveVideo.onended = null;
 
-    if (autoUnmute) {
-      els.liveVideo.muted = false;
-      updateMuteUi();
-    }
+    // Cada sintonización define explícitamente el estado de audio. Así no se
+    // hereda un sonido activado accidentalmente desde una sesión anterior.
+    els.liveVideo.muted = !autoUnmute;
+    updateMuteUi();
 
     if (ch.isVirtualMalcolm) {
       playVirtualMalcolmEpisode();
