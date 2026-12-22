@@ -260,10 +260,6 @@
       renderCategoryPills();
       applyFilters();
       loadArchiveCollections();
-
-      // La portada de TEVE.cl abre directamente la guía de TV en vivo.
-      // Malcolm y el resto del catálogo quedan disponibles desde Series / VOD.
-      // La portada permanece minimalista; el usuario abre la guía al elegir VER CANALES.
     } catch (err) {
       console.error('Error inicializando TEVE.cl:', err);
     }
@@ -995,12 +991,6 @@
     });
 
     // Malcolm VOD
-    document.getElementById('btn-home-open-tv')?.addEventListener('click', () => enterLiveScreen());
-    document.getElementById('btn-home-vod')?.addEventListener('click', enterVodScreen);
-    document.querySelectorAll('[data-home-lang]').forEach((btn) => {
-      btn.addEventListener('click', () => enterLiveScreen({ lang: btn.dataset.homeLang }));
-    });
-
     els.btnHeroPlay.addEventListener('click', () => {
       const saved = loadJson(STORAGE.MALCOLM_PROGRESS, null);
       const target = (saved && state.malcolmEpisodes.find((e) => e.id === saved.epId)) || state.malcolmEpisodes[0];
