@@ -58,14 +58,14 @@
         </a>
 
         <nav aria-label="Navegación principal" class="flex items-center gap-1.5 sm:gap-2 bg-black/50 border border-white/10 rounded-full p-1 backdrop-blur-md">
-          <button type="button" id="nav-tab-vod" class="px-3.5 py-1.5 rounded-full bg-white text-black text-xs md:text-sm font-bold transition inline-flex items-center gap-1.5">
-            <i data-lucide="clapperboard" class="w-4 h-4" aria-hidden="true"></i>
-            <span>Series y Cine</span>
-          </button>
-          <button type="button" id="nav-tab-live" class="px-3.5 py-1.5 rounded-full text-slate-200 hover:text-white hover:bg-white/10 text-xs md:text-sm font-bold transition inline-flex items-center gap-1.5">
+          <button type="button" id="nav-tab-live" class="px-3.5 py-1.5 rounded-full bg-white text-black text-xs md:text-sm font-bold transition inline-flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-red-500"></span>
             <span>TV en Vivo 24/7</span>
             <span id="nav-live-count" class="hidden sm:inline text-[11px] text-yellow-400 font-extrabold">(2.808)</span>
+          </button>
+          <button type="button" id="nav-tab-vod" class="px-3.5 py-1.5 rounded-full text-slate-200 hover:text-white hover:bg-white/10 text-xs md:text-sm font-bold transition inline-flex items-center gap-1.5">
+            <i data-lucide="clapperboard" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Series y Cine</span>
           </button>
         </nav>
       </div>
@@ -121,7 +121,7 @@
           </div>
 
           <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white drop-shadow-2xl mb-3">
-            TV en Vivo Gratis en <span class="text-yellow-400">Chile</span> y Cine Clásico 24/7
+Canales de <span class="text-yellow-400">TV en Vivo</span> 24/7
           </h1>
 
           <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 md:gap-3 text-xs md:text-sm font-semibold text-gray-300 mb-3">
@@ -133,7 +133,7 @@
           </div>
 
           <p class="text-xs sm:text-sm md:text-base text-gray-200 mb-6 max-w-2xl font-medium leading-relaxed pretty-text">
-            Disfruta de señales públicas de televisión en vivo las 24 horas, más series clásicas y cine de dominio público On Demand sin registro ni suscripciones.
+            Explora canales de televisión en vivo de Chile y el mundo. Cuando quieras, también puedes entrar al catálogo de capítulos de Malcolm y al cine clásico gratuito.
           </p>
 
           <div class="flex flex-col sm:flex-row w-full sm:w-auto gap-3">
@@ -167,11 +167,6 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <button type="button" data-quick-channel="virtual-malcolm-247" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
-            <span class="text-[10px] font-black uppercase tracking-wider text-yellow-400">001 · EN VIVO</span>
-            <span class="block text-sm font-bold text-white mt-1">Malcolm 24/7</span>
-            <span class="block text-xs text-gray-400 mt-0.5">Maratón continuo</span>
-          </button>
           <button type="button" data-quick-lang="cl" data-quick-cat="Todas" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
             <span class="text-[10px] font-black uppercase tracking-wider text-red-400">🇨🇱 CHILE</span>
             <span class="block text-sm font-bold text-white mt-1">TV Abierta y Noticias</span>
@@ -196,6 +191,22 @@
             <span class="text-[10px] font-black uppercase tracking-wider text-amber-300">🇺🇸 INGLÉS</span>
             <span class="block text-sm font-bold text-white mt-1">Canales en Inglés</span>
             <span class="block text-xs text-gray-400 mt-0.5">Cine, Docs, Tech</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Acceso destacado a Martes de Pololeo + canal Malcolm -->
+      <section aria-label="Programas destacados" class="px-4 md:px-14 pb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
+          <a href="/martes-de-pololeo/" class="quick-live-card text-left p-3.5 rounded-xl bg-[#211b16] hover:bg-[#302319] border border-yellow-400/25 hover:border-yellow-400/80 transition flex flex-col justify-center" aria-label="Entrar a Martes de Pololeo">
+            <span class="text-[10px] font-black uppercase tracking-wider text-yellow-400">PROGRAMA ESPECIAL</span>
+            <span class="block text-sm font-bold text-white mt-1">Martes de Pololeo</span>
+            <span class="block text-xs text-gray-400 mt-0.5">Capítulos y canal 24/7</span>
+          </a>
+          <button type="button" data-quick-channel="virtual-malcolm-247" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
+            <span class="text-[10px] font-black uppercase tracking-wider text-yellow-400">CANAL 001 · EN VIVO</span>
+            <span class="block text-sm font-bold text-white mt-1">Malcolm 24/7</span>
+            <span class="block text-xs text-gray-400 mt-0.5">Maratón continuo</span>
           </button>
         </div>
       </section>
