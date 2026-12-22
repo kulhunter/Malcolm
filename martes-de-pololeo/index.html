@@ -40,24 +40,54 @@ main{padding:30px 0 70px}.section{margin:0 0 48px}.section-title{display:flex;al
 <footer><div class="wrap foot"><span>© TEVE.cl · Archivo independiente de Martes de Pololeo</span><span><a href="https://www.youtube.com/@SomosFabuloso" target="_blank" rel="noopener">Somos Fabuloso</a> · <a href="https://teve.cl/">Inicio TEVE.cl</a></span></div></footer>
 <script>
 const WORKER='https://teve-youtube-api.dan-tagle.workers.dev';
-const videos=[
-{title:'Christmas with the Parents',original:'CHRISTMAS WITH THE PARENTS',date:'16 dic 2026',id:null,query:'CHRISTMAS WITH THE PARENTS Alison Mandel Pedro Ruminot Somos Fabuloso',color:'#59303a'},
-{title:'Hire Don Pedro',original:'HIRE DON PEDRO',date:'1 dic 2026',id:'byubOFpEAsc',query:'',color:'#382a42'},
-{title:'Arriba las Mandelinas',original:'ARRIBA LAS MANDELINAS',date:'noviembre 2026',id:null,query:'ARRIBA LAS MANDELINAS Alison Mandel Pedro Ruminot Somos Fabuloso',color:'#493044'},
-{title:'Neither in the Office, Nor in the Kitchen',original:'NEITHER IN THE OFFICE, NOR IN THE KITCHEN',date:'noviembre 2026',id:null,query:'NEITHER IN THE OFFICE NOR IN THE KITCHEN Alison Mandel Pedro Ruminot Somos Fabuloso',color:'#273c43'},
-{title:'Tuesday with Black Feet',original:'TUESDAY WITH BLACK FEET',date:'noviembre 2026',id:null,query:'TUESDAY WITH BLACK FEET Alison Mandel Pedro Ruminot Somos Fabuloso',color:'#4b3430'},
-{title:"Pedro's Eye Is Never Wrong",original:"PEDRO'S EYE IS NEVER WRONG",date:'noviembre 2026',id:null,query:"PEDRO'S EYE IS NEVER WRONG Alison Mandel Pedro Ruminot Somos Fabuloso",color:'#3b344a'},
-{title:'Como Perro Tomando Agua',original:'COMO PERRO TOMANDO AGUA',date:'noviembre 2026',id:null,query:'COMO PERRO TOMANDO AGUA Alison Mandel Pedro Ruminot Somos Fabuloso',color:'#34453d'},
-{title:'Te Quiero Intensa, Te Quiero Fuego',original:'TE QUIERO INTENSA, TE QUIERO FUEGO',date:'21 oct 2026',id:null,query:'TE QUIERO INTENSA TE QUIERO FUEGO Alison Mandel Pedro Ruminot Somos Fabuloso',color:'#54303c'},
-{title:"Don't Get Married or Set Sail",original:"DON'T GET MARRIED OR SET SAIL",date:'octubre 2026',id:null,query:"DON'T GET MARRIED OR SET SAIL Alison Mandel Pedro Ruminot Somos Fabuloso",color:'#403b29'},
-{title:'A Wrinkled Check Is Still Cashable',original:'A WRINKLED CHECK IS STILL CASHABLE',date:'6 oct 2026',id:'2DAv56C63-A',query:'',color:'#343d4a'},
-{title:'A Kiss from Corner to Corner',original:'A KISS FROM CORNER TO CORNER',date:'septiembre 2026',id:null,query:'A KISS FROM CORNER TO CORNER Alison Mandel Pedro Ruminot Somos Fabuloso',color:'#503040'}
-];
+const VIDEO_IDS=["8HxSzqNEzD8","7jLMVqWVktk","byubOFpEAsc","e8rYmrzAaM4","f5n6cyV_pIY","QtLnOy3fdWE","fk25cThnJ24","QKoCuAr1jhw","77ULhbrepnM","_leQD24sGYE","2DAv56C63-A","jtxoiv-BOQA","Cox-CrlGOh8","yolYtuop1cA","TbcntMuQEHk","OwiSI6ZUI_k","SWmVGE33FQY","vimlTksya98","bJap6KojMDI","tigsrfIeSCE","s3pPkloQhmk","77JN83oSs_U","-q_1NzLqkd0","OHLuk3qlGYw","niqDRXHPiSY","CSqJi7rJXJk","qgQXnY9gjMQ","wNGZ-bBBnek","Gfru2L23rek","UtrqJ9tLXFg","fabiolXvUu4","cbsmvO78rMs","Wo-sZH7MQQo","K0a-p9Rwcf0","uGcOiKf00s0","5Ikf2iEsxuY","7AjpDqaPcrQ","vhZWHD0GTxI","-ZCnncNSlRc","umEeqPyar5w","AHI1LKNBZac","1zWxWfcT1lA","kQFoM8CPgA0","bLsmLb0zjCE","3YEs_0VDw5g","q97xxduUzqY","Tn4uIHvGegY","WNoE5SyCD5Y","GHxpP8j0ew4","DjgL2esMyjk","e1pOmQSf5Dg","3Qkk5ejYf2Y"];
+const videos=VIDEO_IDS.map((id,index)=>({id,index,title:'Episodio '+String(index+1).padStart(2,'0'),original:'',date:'Consultando YouTube…',views:null,likes:null,duration:'',thumbnail:'',description:'',publishedAt:''}));
 const grid=document.getElementById('episode-grid'),filter=document.getElementById('filter');
-function searchUrl(v){return 'https://www.youtube.com/@SomosFabuloso/search?query='+encodeURIComponent(v.query||v.original+' Alison Mandel Pedro Ruminot')}
-function render(list){grid.innerHTML='';document.getElementById('no-results').hidden=list.length>0;list.forEach((v,i)=>{const a=document.createElement('article');a.className='card';a.tabIndex=0;a.innerHTML='<div class="poster" style="background:linear-gradient(135deg,'+v.color+',#17171e 72%)"><span class="num">'+String(videos.indexOf(v)+1).padStart(2,'0')+'</span><b>'+v.title+'</b></div><div class="card-body"><h3>'+v.title+'</h3><p>'+v.date+' · Alison Mandel & Pedro Ruminot</p><div class="card-stats"><span>'+(v.id?'▶ Reproducir':'↗ Buscar en canal oficial')+'</span></div></div>';a.addEventListener('click',()=>select(v));a.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(v)}});grid.appendChild(a)})}
-function select(v){document.getElementById('now-title').textContent=v.title;document.getElementById('now-desc').textContent=v.id?'Reproducción del video original de Fabuloso.':'El enlace individual no pudo verificarse desde el índice público consultado. Puedes localizarlo en el canal oficial con esta búsqueda específica.';document.getElementById('youtube-link').href=v.id?'https://www.youtube.com/watch?v='+v.id:searchUrl(v);document.getElementById('now-stats').innerHTML='<span>▶ Vistas: —</span><span>♥ Likes: —</span><span>◷ Duración: —</span>';const p=document.getElementById('player');if(v.id){p.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&rel=0" title="'+v.title+'" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';fetch(WORKER+'/videos?ids='+v.id).then(r=>r.json()).then(d=>{const x=d.videos&&d.videos[0];if(!x)return;document.getElementById('now-stats').innerHTML='<span>▶ Vistas: <b>'+Number(x.views||0).toLocaleString('es-CL')+'</b></span><span>♥ Likes: <b>'+(x.likes==null?'No disponible':Number(x.likes).toLocaleString('es-CL'))+'</b></span><span>◷ Duración: <b>'+(x.duration||'—')+'</b></span>';}).catch(()=>{})}else{p.innerHTML='<div class="screen-placeholder"><div class="kicker">Video pendiente de ID individual</div><strong>'+v.title+'</strong><a class="btn primary" href="'+searchUrl(v)+'" target="_blank" rel="noopener">Buscar en YouTube ↗</a></div>'}}
-filter.addEventListener('input',()=>{const q=filter.value.toLowerCase().trim();render(videos.filter(v=>(v.title+' '+v.original+' '+v.date).toLowerCase().includes(q)))});
-render(videos);
+const fmt=n=>n==null?'No disponible':Number(n).toLocaleString('es-CL');
+const dateFmt=s=>{if(!s)return 'Fecha no disponible';const d=new Date(s);return Number.isNaN(d.getTime())?'Fecha no disponible':new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',year:'numeric'}).format(d)};
+function render(list){
+ grid.innerHTML='';
+ document.getElementById('no-results').hidden=list.length>0;
+ document.getElementById('count').textContent=list.length+' de '+videos.length+' videos del archivo';
+ list.forEach(v=>{
+  const a=document.createElement('article');a.className='card';a.tabIndex=0; a.setAttribute('role','button');a.setAttribute('aria-label','Reproducir '+v.title);
+  const poster=document.createElement('div');poster.className='poster';
+  if(v.thumbnail){poster.style.backgroundImage='linear-gradient(0deg,#000b,transparent 70%),url("'+v.thumbnail+'")';poster.style.backgroundSize='cover';poster.style.backgroundPosition='center'}
+  else poster.style.background='linear-gradient(135deg,#'+['59303a','382a42','493044','273c43','4b3430','3b344a'][v.index%6]+',#17171e 72%)';
+  const num=document.createElement('span');num.className='num';num.textContent=String(v.index+1).padStart(2,'0');
+  const title=document.createElement('b');title.textContent=v.title;poster.append(num,title);
+  const body=document.createElement('div');body.className='card-body';
+  const h=document.createElement('h3');h.textContent=v.title;
+  const p=document.createElement('p');p.textContent=(v.publishedAt?dateFmt(v.publishedAt):v.date)+' · Alison Mandel & Pedro Ruminot';
+  const stats=document.createElement('div');stats.className='card-stats';stats.textContent=(v.views==null?'':('▶ '+fmt(v.views)+' vistas  '))+(v.duration?'◷ '+v.duration:'');
+  body.append(h,p,stats);a.append(poster,body);
+  a.addEventListener('click',()=>select(v));a.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(v)}});
+  grid.append(a);
+ });
+}
+function select(v){
+ document.getElementById('now-title').textContent=v.title;
+ document.getElementById('now-desc').textContent=v.description||'Video original publicado en el canal de Fabuloso. Reproducción desde YouTube.';
+ document.getElementById('youtube-link').href='https://www.youtube.com/watch?v='+v.id;
+ document.getElementById('now-stats').textContent='▶ Vistas: '+fmt(v.views)+'   ♥ Likes: '+fmt(v.likes)+'   ◷ Duración: '+(v.duration||'No disponible');
+ document.getElementById('player').innerHTML='';
+ const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(v.id)+'?autoplay=1&rel=0';frame.title=v.title;frame.allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;document.getElementById('player').append(frame);
+ document.getElementById('destacado').scrollIntoView({behavior:'smooth',block:'start'});
+}
+filter.addEventListener('input',()=>{const q=filter.value.toLocaleLowerCase('es-CL').trim();render(videos.filter(v=>(v.title+' '+v.date+' '+v.description+' '+v.id).toLocaleLowerCase('es-CL').includes(q)))});
+async function loadMetadata(){
+ const batches=[];for(let i=0;i<VIDEO_IDS.length;i+=50)batches.push(VIDEO_IDS.slice(i,i+50));
+ try{
+  const results=await Promise.all(batches.map(async batch=>{const response=await fetch(WORKER+'/videos?ids='+batch.join(','));if(!response.ok)throw new Error('YouTube API '+response.status);return response.json()}));
+  const byId=new Map();results.forEach(result=>(result.videos||[]).forEach(v=>byId.set(v.id,v)));
+  videos.forEach(v=>{const data=byId.get(v.id);if(!data)return;v.title=data.title||v.title;v.original=v.title;v.date=data.publishedAt?dateFmt(data.publishedAt):'Fecha no disponible';v.publishedAt=data.publishedAt||'';v.views=data.views??null;v.likes=data.likes??null;v.duration=data.duration||'';v.description=data.description||'';v.thumbnail=data.thumbnails?.maxres?.url||data.thumbnails?.high?.url||data.thumbnails?.medium?.url||data.thumbnails?.default?.url||'';});
+  render(videos);
+  document.getElementById('count').textContent=byId.size+' videos con información recuperada · '+videos.length+' IDs en el archivo';
+ }catch(error){
+  document.getElementById('count').textContent='52 videos incorporados · No fue posible cargar los metadatos ahora';
+  console.error('No se pudieron cargar los datos de YouTube:',error);
+ }
+}
+render(videos);loadMetadata();
 </script>
 </body></html>
