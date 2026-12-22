@@ -48,7 +48,7 @@
   <!-- =========================================================
        1. VISTA PRINCIPAL (INICIO / VOD + ACCESO TV 24/7)
        ========================================================= -->
-  <div id="home-view" class="flex-grow flex flex-col">
+  <div id="home-view" class="hidden flex-grow flex flex-col">
     <!-- Navbar Global -->
     <header class="fixed top-0 inset-x-0 z-30 bg-gradient-to-b from-black/95 via-black/65 to-transparent px-4 md:px-10 py-3.5 flex items-center justify-between gap-4">
       <div class="flex items-center gap-4 md:gap-7">
@@ -296,7 +296,7 @@ Canales de <span class="text-yellow-400">TV en Vivo</span> 24/7
   <!-- =========================================================
        2. MODO TV EN VIVO 24/7 (INTERFAZ ZAPPINGTV CORREGIDA)
        ========================================================= -->
-  <section id="live-stage" class="live-stage is-hidden" aria-label="Televisión en vivo 24/7">
+  <section id="live-stage" class="live-stage" aria-label="Televisión en vivo 24/7">
     <div class="live-video-layer">
       <video
         id="live-video"
