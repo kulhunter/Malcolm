@@ -94,6 +94,7 @@ body {
   z-index: 40;
   background: #000;
   overflow: hidden;
+  height: 100dvh;
 }
 
 .live-stage.is-hidden {
@@ -117,22 +118,23 @@ body {
   background: #000;
 }
 
-/* GuÃ­a ZappingTV contenida estrictamente en 100dvh */
+/* Guía ZappingTV contenida estrictamente en 100dvh */
 .zapping-osd {
   position: absolute;
   inset: 0;
   z-index: 20;
   height: 100%;
+  max-height: 100dvh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding-top: max(0.85rem, env(safe-area-inset-top, 0px));
-  padding-bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
-  padding-left: max(1rem, env(safe-area-inset-left, 0px));
-  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
   background:
-    radial-gradient(circle at 65% 45%, rgba(12, 16, 24, 0.52) 0%, rgba(5, 7, 11, 0.9) 70%),
-    linear-gradient(90deg, rgba(5, 7, 11, 0.95) 0%, rgba(5, 7, 11, 0.78) 50%, rgba(5, 7, 11, 0.88) 100%);
+    radial-gradient(circle at 65% 45%, rgba(12, 16, 24, 0.52) 0%, rgba(5, 7, 11, 0.92) 70%),
+    linear-gradient(90deg, rgba(5, 7, 11, 0.95) 0%, rgba(5, 7, 11, 0.8) 50%, rgba(5, 7, 11, 0.9) 100%);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   transition: opacity 0.2s ease;
@@ -143,31 +145,48 @@ body {
   pointer-events: none;
 }
 
-/* Grid de 3 columnas con altura acotada para que la ruleta haga scroll interno sin deformar la vista */
+/* Mobile-first: Flex vertical para que el preview compacto no aplaste la lista */
 .zapping-body-grid {
   flex: 1 1 0%;
   min-height: 0;
   width: 100%;
   overflow: hidden;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 
-@media (min-width: 768px) {
-  .zapping-body-grid {
-    grid-template-columns: 150px minmax(230px, 280px) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    gap: 1.25rem;
-  }
+.zapping-body-grid > nav {
+  order: 1;
+  flex: 0 0 auto;
 }
 
-@media (min-width: 1200px) {
-  .zapping-body-grid {
-    grid-template-columns: 164px 300px minmax(0, 1fr);
-    gap: 1.5rem;
-  }
+/* Preview compacto arriba en mobile */
+.preview-col {
+  order: 2;
+  flex: 0 0 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Listado de canales ocupando todo el resto de la pantalla */
+.zapping-body-grid > div:nth-child(2) {
+  order: 3;
+  flex: 1 1 0%;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#channel-dial {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Ruleta vertical */
@@ -181,19 +200,19 @@ body {
   border-radius: 0.75rem;
   border: 1px solid transparent;
   background: transparent;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.7);
   cursor: pointer;
   transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
 .channel-dial-item:hover {
   background: rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.95);
 }
 
 .channel-dial-item.is-selected {
   background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.22);
   color: #ffffff;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
 }
@@ -203,35 +222,126 @@ body {
   font-size: 0.82rem;
   font-weight: 700;
   min-width: 2.25rem;
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.4);
 }
 
 .channel-dial-item.is-selected .channel-num {
   color: var(--accent-yellow);
 }
 
-/* Contenedor de Preview con Container Query: se adapta al ancho REAL de su columna, nunca al viewport */
-.preview-col {
-  container-type: inline-size;
-  container-name: preview;
-  min-height: 0;
-  min-width: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
-
+/* Tarjeta Preview compacta por defecto (mobile) */
 .preview-panel {
   width: 100%;
-  margin-block: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
+  display: flex;
+  flex-direction: row;
   align-items: center;
-  background: rgba(255, 255, 255, 0.04);
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 1rem;
-  padding: 1.25rem;
+  border-radius: 0.85rem;
+  padding: 0.65rem;
+}
+
+.preview-card {
+  position: relative;
+  width: 112px;
+  min-width: 112px;
+  aspect-ratio: 16 / 9;
+  border: 2px solid var(--accent-yellow);
+  border-radius: 0.65rem;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #1b2232 0%, #0b0e14 100%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  flex-shrink: 0;
+}
+
+/* Oculta elementos secundarios del preview solo en mobile para dar aire a la lista */
+@media (max-width: 767px) {
+  .preview-card > span.absolute.top-3.left-3 {
+    display: none;
+  }
+  #preview-logo {
+    max-height: 2.25rem !important;
+  }
+  #btn-tune-selected {
+    padding: 0.35rem 0.75rem !important;
+    font-size: 0.7rem !important;
+  }
+  #preview-title {
+    font-size: 1rem !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+  }
+  #preview-program,
+  .epg-progress-track,
+  #preview-time-range,
+  #preview-network {
+    display: none;
+  }
+  #btn-preview-fav,
+  #btn-preview-hide {
+    padding: 0.35rem 0.65rem !important;
+    font-size: 0.7rem !important;
+    min-block-size: 32px;
+  }
+}
+
+/* DESKTOP (>= 768px): Grid original de 3 columnas con Container Query */
+@media (min-width: 768px) {
+  .zapping-osd {
+    padding-top: max(0.85rem, env(safe-area-inset-top, 0px));
+    padding-bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
+    padding-left: max(1rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  }
+
+  .zapping-body-grid {
+    display: grid;
+    grid-template-columns: 150px minmax(230px, 280px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .zapping-body-grid > nav {
+    order: unset;
+  }
+
+  .zapping-body-grid > div:nth-child(2) {
+    order: unset;
+    min-height: 0;
+  }
+
+  .preview-col {
+    order: unset;
+    container-type: inline-size;
+    container-name: preview;
+    overflow-y: auto;
+  }
+
+  .preview-panel {
+    margin-block: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.25rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .preview-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 360px;
+    border-radius: 0.9rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  }
+}
+
+@media (min-width: 1200px) {
+  .zapping-body-grid {
+    grid-template-columns: 164px 300px minmax(0, 1fr);
+    gap: 1.5rem;
+  }
 }
 
 @container preview (inline-size >= 620px) {
@@ -245,19 +355,6 @@ body {
   .preview-panel {
     grid-template-columns: 360px minmax(0, 1fr);
   }
-}
-
-/* Tarjeta Preview estilo ZappingTV */
-.preview-card {
-  position: relative;
-  width: 100%;
-  max-width: 360px;
-  aspect-ratio: 16 / 9;
-  border: 2px solid var(--accent-yellow);
-  border-radius: 0.9rem;
-  overflow: hidden;
-  background: radial-gradient(circle at center, #1b2232 0%, #0b0e14 100%);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
 }
 
 .epg-progress-track {
