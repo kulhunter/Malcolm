@@ -80,6 +80,7 @@
 
     osd: document.getElementById('zapping-osd'),
     btnOsdBackVod: document.getElementById('btn-osd-back-vod'),
+    btnOsdFav: document.getElementById('btn-osd-fav'),
     btnCloseOsd: document.getElementById('btn-close-osd'),
     floatingHud: document.getElementById('floating-hud'),
     btnHudBackVod: document.getElementById('btn-hud-back-vod'),
@@ -767,8 +768,14 @@
 
   function updateFavButtonStates() {
     const tunedFav = state.tunedId ? state.favorites.has(state.tunedId) : false;
-    els.btnHudFav.setAttribute('aria-pressed', tunedFav ? 'true' : 'false');
-    els.btnHudFav.classList.toggle('text-yellow-400', tunedFav);
+    [els.btnHudFav, els.btnOsdFav].forEach((button) => {
+      button.setAttribute('aria-pressed', tunedFav ? 'true' : 'false');
+      button.setAttribute('aria-label', tunedFav ? 'Quitar canal de favoritos' : 'Agregar canal a favoritos');
+      button.classList.toggle('text-yellow-400', tunedFav);
+      button.classList.toggle('bg-yellow-400/15', tunedFav);
+      button.classList.toggle('border', tunedFav);
+      button.classList.toggle('border-yellow-400/30', tunedFav);
+    });
     if (state.highlightedId) {
       const ch = state.allChannels.find((c) => c.id === state.highlightedId);
       if (ch) updatePreviewCard(ch);
@@ -1214,6 +1221,7 @@
     els.btnHudPrev.addEventListener('click', () => stepChannel(-1));
     els.btnHudNext.addEventListener('click', () => stepChannel(1));
     els.btnHudFav.addEventListener('click', () => toggleFavorite(state.tunedId));
+    els.btnOsdFav.addEventListener('click', () => toggleFavorite(state.tunedId));
     els.btnHudMute.addEventListener('click', toggleMute);
     els.btnOsdMute.addEventListener('click', toggleMute);
 
