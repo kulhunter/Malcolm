@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <title>TEVE.cl — TV en Vivo Gratis en Chile y Cine Clásico 24/7</title>
-  <meta name="description" content="Mira más de 2.800 canales de TV abierta en vivo 24/7 en español, Chile e inglés, más cine y series clásicas de dominio público gratis y sin registro.">
+  <meta name="description" content="TEVE.cl: televisión en vivo 24/7 con miles de canales de Chile y el mundo. Explora Malcolm, cine y series clásicas gratis, sin registro.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://teve.cl/">
 
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://teve.cl/">
   <meta property="og:title" content="TEVE.cl — TV en Vivo Gratis en Chile y Cine Clásico 24/7">
-  <meta property="og:description" content="Más de 2.800 canales de TV en vivo gratis de Chile y el mundo, más cine y series clásicas On Demand sin registro.">
+  <meta property="og:description" content="Televisión en vivo 24/7, Malcolm, cine y series clásicas gratis en TEVE.cl.">
   <meta property="og:image" content="https://teve.cl/fondomalcolm.webp">
   <meta property="og:locale" content="es_CL">
   <meta name="twitter:card" content="summary_large_image">
@@ -35,11 +35,10 @@
   }
   </script>
 
-  <link rel="preload" as="image" href="./fondomalcolm.webp" fetchpriority="high">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
-  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body class="bg-[#0f0f0f] text-white min-h-screen flex flex-col">
   <a href="#main-content" class="visually-hidden">Ir al contenido principal</a>
@@ -78,39 +77,13 @@
     </header>
 
     <main id="main-content" class="flex-grow flex flex-col">
-      <!-- Hero Banner Cinematográfico -->
+      <!-- Presentación del catálogo y acceso rápido a TV en vivo -->
       <section class="relative w-full min-h-[500px] md:min-h-[580px] flex items-end bg-[#0f0f0f] pt-24 pb-10 md:pb-14 overflow-hidden">
         <div class="absolute inset-0">
           <!-- Reproductor HLS 24/7 de fondo (preload="none" mejora LCP inicial) -->
-          <video
-            id="hero-live-video"
-            muted
-            playsinline
-            loop
-            preload="none"
-            class="w-full h-full object-cover object-center opacity-70 md:opacity-60 pointer-events-none"
-            aria-label="Transmisión en vivo 24/7 de fondo"
-          ></video>
 
           <div class="absolute inset-0 bg-gradient-to-t from-[#0f0f0f] via-[#0f0f0f]/75 md:via-[#0f0f0f]/35 to-transparent"></div>
           <div class="absolute inset-0 bg-gradient-to-r from-[#0f0f0f] via-[#0f0f0f]/55 to-transparent hidden md:block"></div>
-        </div>
-
-        <!-- Controles rápidos del Hero (Audio) -->
-        <div class="absolute top-20 right-4 md:right-14 z-20 flex items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider bg-red-600/90 text-white px-2.5 py-1 rounded-full shadow-lg">
-            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-            EN VIVO 24/7
-          </span>
-          <button
-            type="button"
-            id="btn-hero-mute"
-            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 hover:bg-black/85 border border-white/20 text-white text-xs font-bold backdrop-blur-md transition"
-            aria-label="Activar o desactivar sonido del hero"
-          >
-            <i data-lucide="volume-x" id="hero-mute-icon" class="w-3.5 h-3.5" aria-hidden="true"></i>
-            <span id="hero-mute-label" class="hidden sm:inline">Activar audio</span>
-          </button>
         </div>
 
         <div class="relative z-10 w-full px-4 md:px-14 max-w-4xl flex flex-col items-center md:items-start text-center md:text-left">
@@ -588,74 +561,6 @@ Canales de <span class="text-yellow-400">TV en Vivo</span> 24/7
     </div>
   </dialog>
 
-  <script src="./app.js?v=3" defer></script>
-
-  <!-- Script para el canal 24/7 en vivo del Hero (carga diferida para mejor LCP) -->
-  <script>
-    (function initHeroLiveStream() {
-      const video = document.getElementById('hero-live-video');
-      const muteBtn = document.getElementById('btn-hero-mute');
-      const muteIcon = document.getElementById('hero-mute-icon');
-      const muteLabel = document.getElementById('hero-mute-label');
-      const playBtn = document.getElementById('btn-hero-play');
-
-      if (!video) return;
-
-      const HERO_STREAM_URL = 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8';
-      let streamLoaded = false;
-
-      function startHeroStream() {
-        if (streamLoaded) return;
-        streamLoaded = true;
-        if (video.canPlayType('application/vnd.apple.mpegurl')) {
-          video.src = HERO_STREAM_URL;
-          video.play().catch(() => {});
-        } else if (window.Hls && Hls.isSupported()) {
-          const hls = new Hls({
-            enableWorker: true,
-            lowLatencyMode: true,
-            maxBufferLength: 10
-          });
-          hls.loadSource(HERO_STREAM_URL);
-          hls.attachMedia(video);
-          hls.on(Hls.Events.MANIFEST_PARSED, () => {
-            video.play().catch(() => {});
-          });
-        }
-      }
-
-      if (playBtn) {
-        playBtn.addEventListener('click', startHeroStream);
-      }
-
-      if (muteBtn) {
-        muteBtn.addEventListener('click', () => {
-          startHeroStream();
-          video.muted = !video.muted;
-          if (muteLabel) muteLabel.textContent = video.muted ? 'Activar audio' : 'Silenciar';
-          if (muteIcon) muteIcon.setAttribute('data-lucide', video.muted ? 'volume-x' : 'volume-2');
-          if (window.lucide) lucide.createIcons();
-        });
-      }
-
-      const liveStage = document.getElementById('live-stage');
-      const vodPlayer = document.getElementById('vod-player-view');
-      const observer = new MutationObserver(() => {
-        const inLive = liveStage && !liveStage.classList.contains('is-hidden');
-        const inVod = vodPlayer && !vodPlayer.classList.contains('hidden');
-        if (inLive || inVod) {
-          video.pause();
-          video.muted = true;
-          if (muteLabel) muteLabel.textContent = 'Activar audio';
-          if (muteIcon) muteIcon.setAttribute('data-lucide', 'volume-x');
-          if (window.lucide) lucide.createIcons();
-        } else if (streamLoaded) {
-          video.play().catch(() => {});
-        }
-      });
-      if (liveStage) observer.observe(liveStage, { attributes: true, attributeFilter: ['class'] });
-      if (vodPlayer) observer.observe(vodPlayer, { attributes: true, attributeFilter: ['class'] });
-    })();
-  </script>
+  <script src="./app.js?v=4" defer></script>
 </body>
 </html>

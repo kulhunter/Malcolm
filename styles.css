@@ -417,3 +417,85 @@ video::cue {
 .pretty-text {
   text-wrap: pretty;
 }
+
+
+/* Ajustes de experiencia para pantallas pequeñas y navegadores móviles */
+html {
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-y: contain;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+button,
+a,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.channel-dial-item {
+  min-height: 52px;
+}
+
+@media (max-width: 767px) {
+  .live-stage {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .zapping-osd {
+    padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+    padding-left: max(0.65rem, env(safe-area-inset-left, 0px));
+    padding-right: max(0.65rem, env(safe-area-inset-right, 0px));
+  }
+
+  .zapping-body-grid {
+    gap: 0.5rem;
+  }
+
+  #channel-search {
+    font-size: 16px;
+  }
+
+  .floating-hud {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-height: 620px) and (orientation: landscape) {
+  .zapping-osd {
+    padding-top: max(0.35rem, env(safe-area-inset-top, 0px));
+    padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .zapping-body-grid {
+    gap: 0.35rem;
+  }
+
+  .preview-panel {
+    padding: 0.4rem;
+  }
+
+  .preview-card {
+    width: 88px;
+    min-width: 88px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
