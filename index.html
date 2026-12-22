@@ -77,207 +77,31 @@
       </div>
     </header>
 
-    <main id="main-content" class="flex-grow flex flex-col">
-      <!-- Hero Banner Cinematográfico -->
-      <section class="relative w-full min-h-[500px] md:min-h-[580px] flex items-end bg-[#0f0f0f] pt-24 pb-10 md:pb-14 overflow-hidden">
-        <div class="absolute inset-0">
-          <!-- Reproductor HLS 24/7 de fondo (preload="none" mejora LCP inicial) -->
-          <video
-            id="hero-live-video"
-            muted
-            playsinline
-            loop
-            preload="none"
-            class="w-full h-full object-cover object-center opacity-70 md:opacity-60 pointer-events-none"
-            aria-label="Transmisión en vivo 24/7 de fondo"
-          ></video>
-
-          <div class="absolute inset-0 bg-gradient-to-t from-[#0f0f0f] via-[#0f0f0f]/75 md:via-[#0f0f0f]/35 to-transparent"></div>
-          <div class="absolute inset-0 bg-gradient-to-r from-[#0f0f0f] via-[#0f0f0f]/55 to-transparent hidden md:block"></div>
+    <main id="main-content" class="flex-grow">
+    <section class="min-h-screen bg-[#08090c] flex flex-col">
+      <header class="h-14 shrink-0 flex items-center justify-between px-4 md:px-7 border-b border-white/10 bg-black/90">
+        <a href="/" class="font-black text-xl tracking-tight text-white">TEVE<span class="text-yellow-400">.cl</span></a>
+        <nav class="flex items-center gap-2">
+          <a href="/martes-de-pololeo/" class="text-xs sm:text-sm font-bold text-yellow-300 hover:text-yellow-200 px-3 py-2 rounded-lg hover:bg-white/10">Martes de Pololeo</a>
+          <button type="button" id="btn-open-guide" class="text-xs sm:text-sm font-bold text-white bg-yellow-400 hover:bg-yellow-300 px-3 py-2 rounded-lg">Guía de canales</button>
+        </nav>
+      </header>
+      <div class="flex-1 min-h-0 flex flex-col items-center justify-center text-center px-5 gap-3">
+        <span class="inline-flex items-center gap-2 text-[11px] uppercase tracking-widest font-black text-red-400"><span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> Televisión en vivo</span>
+        <h1 class="text-2xl sm:text-4xl font-black text-white">Elige qué quieres ver</h1>
+        <p class="text-sm text-gray-400 max-w-lg">Canales en vivo, gratis y en un solo lugar.</p>
+        <button type="button" id="btn-home-open-tv" class="mt-2 inline-flex items-center gap-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-black px-7 py-4 text-base shadow-xl"><i data-lucide="tv" class="w-5 h-5"></i> VER CANALES</button>
+        <div class="flex flex-wrap justify-center gap-2 mt-3">
+          <button type="button" data-home-lang="cl" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold">Chile</button>
+          <button type="button" data-home-lang="es" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold">Español / Latam</button>
+          <button type="button" data-home-lang="en" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold">Internacional</button>
+          <button type="button" data-home-lang="all" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold">Todos</button>
         </div>
-
-        <!-- Controles rápidos del Hero (Audio) -->
-        <div class="absolute top-20 right-4 md:right-14 z-20 flex items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider bg-red-600/90 text-white px-2.5 py-1 rounded-full shadow-lg">
-            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-            EN VIVO 24/7
-          </span>
-          <button
-            type="button"
-            id="btn-hero-mute"
-            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 hover:bg-black/85 border border-white/20 text-white text-xs font-bold backdrop-blur-md transition"
-            aria-label="Activar o desactivar sonido del hero"
-          >
-            <i data-lucide="volume-x" id="hero-mute-icon" class="w-3.5 h-3.5" aria-hidden="true"></i>
-            <span id="hero-mute-label" class="hidden sm:inline">Activar audio</span>
-          </button>
-        </div>
-
-        <div class="relative z-10 w-full px-4 md:px-14 max-w-4xl flex flex-col items-center md:items-start text-center md:text-left">
-          <div class="mb-3 inline-flex items-center gap-2 px-3 py-1 rounded-md bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 text-xs font-extrabold uppercase tracking-wider">
-            <i data-lucide="radio" class="w-3.5 h-3.5" aria-hidden="true"></i>
-            <span id="hero-live-badge">Señal destacada 24/7</span>
-          </div>
-
-          <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white drop-shadow-2xl mb-3">
-Canales de <span class="text-yellow-400">TV en Vivo</span> 24/7
-          </h1>
-
-          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 md:gap-3 text-xs md:text-sm font-semibold text-gray-300 mb-3">
-            <span class="text-green-400 font-bold">GRATIS</span>
-            <span>HD 24/7</span>
-            <span class="border border-gray-500 bg-black/50 px-1.5 py-0.5 rounded text-[11px]">TV ABIERTA</span>
-            <span>+2.800 Canales</span>
-            <span>Cine, Noticias y Series</span>
-          </div>
-
-          <p class="text-xs sm:text-sm md:text-base text-gray-200 mb-6 max-w-2xl font-medium leading-relaxed pretty-text">
-            Explora canales de televisión en vivo de Chile y el mundo. Cuando quieras, también puedes entrar al catálogo de capítulos de Malcolm y al cine clásico gratuito.
-          </p>
-
-          <div class="flex flex-col sm:flex-row w-full sm:w-auto gap-3">
-            <button type="button" id="btn-hero-play" class="bg-white text-black py-3 px-7 rounded-md flex items-center justify-center gap-2 hover:bg-gray-200 transition shadow-xl font-bold text-sm md:text-base">
-              <i data-lucide="play" class="w-5 h-5 fill-black" aria-hidden="true"></i>
-              <span id="hero-play-label">REPRODUCIR</span>
-            </button>
-            <button type="button" id="btn-hero-live-tv" class="bg-yellow-400 text-black py-3 px-7 rounded-md flex items-center justify-center gap-2 hover:bg-yellow-300 transition shadow-xl font-extrabold text-sm md:text-base">
-              <i data-lucide="tv" class="w-5 h-5" aria-hidden="true"></i>
-              <span>EXPLORAR TV EN VIVO 24/7</span>
-            </button>
-            <button type="button" id="btn-hero-malcolm-247" class="bg-white/15 hover:bg-white/25 border border-white/20 text-white py-3 px-5 rounded-md flex items-center justify-center gap-2 transition font-bold text-sm">
-              <i data-lucide="radio" class="w-4 h-4 text-red-400" aria-hidden="true"></i>
-              <span>Malcolm 24/7</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Accesos rápidos a canales 24/7 -->
-      <section aria-labelledby="live-shortcuts-heading" class="px-4 md:px-14 pb-8">
-        <div class="flex items-center justify-between gap-4 mb-3">
-          <h2 id="live-shortcuts-heading" class="text-sm md:text-base font-extrabold tracking-wider uppercase text-gray-300 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-red-500"></span>
-            TV en Vivo 24/7 · Acceso Rápido
-          </h2>
-          <button type="button" id="btn-see-all-channels" class="text-xs md:text-sm font-bold text-yellow-400 hover:text-yellow-300 transition inline-flex items-center gap-1">
-            <span>Ver todos los canales</span>
-            <i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <button type="button" data-quick-lang="cl" data-quick-cat="Todas" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
-            <span class="text-[10px] font-black uppercase tracking-wider text-red-400">🇨🇱 CHILE</span>
-            <span class="block text-sm font-bold text-white mt-1">TV Abierta y Noticias</span>
-            <span class="block text-xs text-gray-400 mt-0.5">182 señales activas</span>
-          </button>
-          <button type="button" data-quick-lang="es" data-quick-cat="Cine" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
-            <span class="text-[10px] font-black uppercase tracking-wider text-sky-400">🎬 ESPAÑOL</span>
-            <span class="block text-sm font-bold text-white mt-1">Cine 24/7</span>
-            <span class="block text-xs text-gray-400 mt-0.5">Películas todo el día</span>
-          </button>
-          <button type="button" data-quick-lang="es" data-quick-cat="Series" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
-            <span class="text-[10px] font-black uppercase tracking-wider text-emerald-400">📺 LATINO / ES</span>
-            <span class="block text-sm font-bold text-white mt-1">Series y Comedia</span>
-            <span class="block text-xs text-gray-400 mt-0.5">Pluto, Plex, Rakuten</span>
-          </button>
-          <button type="button" data-quick-lang="all" data-quick-cat="Música" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
-            <span class="text-[10px] font-black uppercase tracking-wider text-purple-400">🎵 MÚSICA</span>
-            <span class="block text-sm font-bold text-white mt-1">Videoclips y Chill</span>
-            <span class="block text-xs text-gray-400 mt-0.5">566 canales musicales</span>
-          </button>
-          <button type="button" data-quick-lang="en" data-quick-cat="Todas" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
-            <span class="text-[10px] font-black uppercase tracking-wider text-amber-300">🇺🇸 INGLÉS</span>
-            <span class="block text-sm font-bold text-white mt-1">Canales en Inglés</span>
-            <span class="block text-xs text-gray-400 mt-0.5">Cine, Docs, Tech</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Acceso destacado a Martes de Pololeo + canal Malcolm -->
-      <section aria-label="Programas destacados" class="px-4 md:px-14 pb-8">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
-          <a href="/martes-de-pololeo/" class="quick-live-card text-left p-3.5 rounded-xl bg-[#211b16] hover:bg-[#302319] border border-yellow-400/25 hover:border-yellow-400/80 transition flex flex-col justify-center" aria-label="Entrar a Martes de Pololeo">
-            <span class="text-[10px] font-black uppercase tracking-wider text-yellow-400">PROGRAMA ESPECIAL</span>
-            <span class="block text-sm font-bold text-white mt-1">Martes de Pololeo</span>
-            <span class="block text-xs text-gray-400 mt-0.5">Capítulos y canal 24/7</span>
-          </a>
-          <button type="button" data-quick-channel="virtual-malcolm-247" class="quick-live-card text-left p-3.5 rounded-xl bg-[#181a20] hover:bg-[#22252e] border border-white/10 hover:border-yellow-400/70 transition">
-            <span class="text-[10px] font-black uppercase tracking-wider text-yellow-400">CANAL 001 · EN VIVO</span>
-            <span class="block text-sm font-bold text-white mt-1">Malcolm 24/7</span>
-            <span class="block text-xs text-gray-400 mt-0.5">Maratón continuo</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Episodios de Malcolm -->
-      <section aria-labelledby="malcolm-heading" class="px-4 md:px-14 pb-12">
-        <h2 id="malcolm-heading" class="text-sm md:text-base font-bold text-gray-400 tracking-wider uppercase mb-3">
-          EPISODIOS · MALCOLM IN THE MIDDLE
-        </h2>
-
-        <div id="season-tabs" class="flex gap-4 md:gap-8 overflow-x-auto pb-2 scrollbar-hide border-b border-gray-800/70 items-center mb-5">
-          <!-- Inyectado por app.js -->
-        </div>
-
-        <div id="episode-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-          <!-- Inyectado por app.js -->
-        </div>
-      </section>
-
-      <!-- Colecciones Clásicas de Archive.org -->
-      <section aria-labelledby="archive-movies-heading" class="px-4 md:px-14 pb-10">
-        <h2 id="archive-movies-heading" class="text-sm md:text-base font-bold text-gray-400 tracking-wider uppercase mb-3">
-          CINE CLÁSICO GRATUITO (ARCHIVE.ORG)
-        </h2>
-        <div id="archive-rail-movies" class="flex gap-4 overflow-x-auto scrollbar-hide pb-2">
-          <p class="text-sm text-gray-400">Cargando catálogo clásico...</p>
-        </div>
-      </section>
-
-      <section aria-labelledby="archive-anim-heading" class="px-4 md:px-14 pb-10">
-        <h2 id="archive-anim-heading" class="text-sm md:text-base font-bold text-gray-400 tracking-wider uppercase mb-3">
-          ANIMACIÓN Y CARICATURAS CLÁSICAS (ARCHIVE.ORG)
-        </h2>
-        <div id="archive-rail-animation" class="flex gap-4 overflow-x-auto scrollbar-hide pb-2">
-          <p class="text-sm text-gray-400">Cargando animación clásica...</p>
-        </div>
-      </section>
-
-      <section aria-labelledby="archive-tv-heading" class="px-4 md:px-14 pb-12">
-        <h2 id="archive-tv-heading" class="text-sm md:text-base font-bold text-gray-400 tracking-wider uppercase mb-3">
-          SERIES CLÁSICAS DE TV (ARCHIVE.ORG)
-        </h2>
-        <div id="archive-rail-tv" class="flex gap-4 overflow-x-auto scrollbar-hide pb-2">
-          <p class="text-sm text-gray-400">Cargando series clásicas...</p>
-        </div>
-      </section>
-
-      <!-- Sección Editorial / Preguntas Frecuentes (SEO + Valor para AdSense) -->
-      <section aria-labelledby="faq-heading" class="px-4 md:px-14 pb-14 max-w-5xl mx-auto w-full">
-        <h2 id="faq-heading" class="text-lg md:text-xl font-black text-white mb-4">
-          Preguntas Frecuentes sobre TEVE.cl
-        </h2>
-        <div class="grid gap-3 md:grid-cols-2 text-sm text-gray-300">
-          <article class="bg-[#181a20] border border-white/10 rounded-xl p-4">
-            <h3 class="font-bold text-white mb-1">¿Es gratis ver televisión en vivo en TEVE.cl?</h3>
-            <p class="text-gray-400 leading-relaxed">Sí. TEVE.cl recopila señales públicas de televisión abierta y canales gratuitos (FAST) accesibles sin registro ni suscripciones.</p>
-          </article>
-          <article class="bg-[#181a20] border border-white/10 rounded-xl p-4">
-            <h3 class="font-bold text-white mb-1">¿Qué canales de Chile y Latinoamérica están disponibles?</h3>
-            <p class="text-gray-400 leading-relaxed">Puedes filtrar por Chile, Español/Latam, Inglés o Internacional para acceder rápidamente a noticias, cine, series, documentales y música las 24 horas.</p>
-          </article>
-          <article class="bg-[#181a20] border border-white/10 rounded-xl p-4">
-            <h3 class="font-bold text-white mb-1">¿Funciona en celulares y Smart TV?</h3>
-            <p class="text-gray-400 leading-relaxed">El reproductor utiliza tecnología HLS compatible con navegadores modernos en Android, iPhone, computadores y televisores con navegador integrado.</p>
-          </article>
-          <article class="bg-[#181a20] border border-white/10 rounded-xl p-4">
-            <h3 class="font-bold text-white mb-1">¿De dónde proviene el cine clásico On Demand?</h3>
-            <p class="text-gray-400 leading-relaxed">Las colecciones clásicas de cine, animación y televisión provienen del repositorio abierto de Archive.org.</p>
-          </article>
-        </div>
-      </section>
-    </main>
+        <button type="button" id="btn-home-vod" class="mt-8 text-sm text-gray-400 hover:text-white underline underline-offset-4">Malcolm, películas y series · VOD</button>
+      </div>
+      <footer class="px-4 py-3 text-center text-[11px] text-gray-600 border-t border-white/5">TEVE.cl · Televisión online</footer>
+    </section>
+  </main>
 
     <footer class="w-full bg-[#050505] text-gray-500 text-xs text-center py-10 px-6 mt-auto border-t border-gray-800/50">
       <div class="max-w-4xl mx-auto flex flex-col gap-3">
