@@ -4,7 +4,7 @@
 
 ---
 
-# 👁️ El Relato
+# 👁️ ESTAMOS ABURRIDOS!
 
 Primero cerraron las puertas de la plaza y le pusieron torniquetes.  
 Después tomaron la televisión que siempre fue libre —la que entraba por el aire a cualquier casa sin pedir permiso— y la fragmentaron en diez aplicaciones, diez contraseñas, diez cargos automáticos a fin de mes.
@@ -17,7 +17,7 @@ Cada vez que te obligan a crear una cuenta para ver noticias, a entregar tu corr
 
 ---
 
-# ⚡ Lo que defendemos
+# ⚡ LO QUE DEFENDEMOS:
 
 * **El espectro abierto no se arrienda:** Existen miles de señales públicas, regionales, culturales y canales FAST transmitiendo legalmente por internet las 24 horas. Solo estaban dispersas.
 * **Cero burocracia, cero vigilancia:** Sin registros obligatorios. Sin correos. Sin tarjetas. Sin que nadie lleve la cuenta de qué estás mirando en tu propia pantalla.
