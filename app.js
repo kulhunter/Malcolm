@@ -19,6 +19,7 @@
   const ARCHIVE_COLLECTIONS = {
     movies: 'https://archive.org/advancedsearch.php?q=collection:(feature_films)%20AND%20mediatype:(movies)&fl[]=identifier,title,description,year&sort[]=downloads+desc&output=json&rows=18',
     animation: 'https://archive.org/advancedsearch.php?q=collection:(animationandcartoons)%20AND%20mediatype:(movies)&fl[]=identifier,title,description,year&sort[]=downloads+desc&output=json&rows=18',
+    tv: 'https://archive.org/advancedsearch.php?q=collection:(classic_tv)%20AND%20mediatype:(movies)&fl[]=identifier,title,description,year&sort[]=downloads+desc&output=json&rows=18',
   };
 
   const state = {
@@ -26,12 +27,13 @@
     filteredChannels: [],
     malcolmEpisodes: [],
     selectedSeason: 1,
-    activeMode: 'live', // live | favorites | popular | vod
+    activeScreen: 'vod', // 'vod' | 'live'
+    activeMode: 'live',  // 'live' | 'favorites' | 'popular'
     activeLang: 'all',
     activeCategory: 'Todas',
     searchQuery: '',
-    highlightedId: null, // Canal seleccionado en la ruleta
-    tunedId: null,      // Canal reproduciéndose ahora
+    highlightedId: null,
+    tunedId: null,
     dialLimit: 200,
     osdVisible: true,
     favorites: new Set(loadJson(STORAGE.FAVORITES, [])),
@@ -41,15 +43,32 @@
     subOffsetMs: 0,
     currentSrt: '',
     activeVodEp: null,
-    archiveLoaded: false,
     currentArchiveId: null,
     hudTimer: null,
     virtualTimer: null,
   };
 
-  // DOM refs
   const els = {
     announcer: document.getElementById('live-announcer'),
+
+    // Home / VOD (Netflix)
+    homeView: document.getElementById('home-view'),
+    navTabVod: document.getElementById('nav-tab-vod'),
+    navTabLive: document.getElementById('nav-tab-live'),
+    navLiveCount: document.getElementById('nav-live-count'),
+    btnHeroPlay: document.getElementById('btn-hero-play'),
+    heroPlayLabel: document.getElementById('hero-play-label'),
+    btnHeroLiveTv: document.getElementById('btn-hero-live-tv'),
+    btnHeroMalcolm247: document.getElementById('btn-hero-malcolm-247'),
+    btnSeeAllChannels: document.getElementById('btn-see-all-channels'),
+    seasonTabs: document.getElementById('season-tabs'),
+    episodeGrid: document.getElementById('episode-grid'),
+    archiveMoviesRail: document.getElementById('archive-rail-movies'),
+    archiveAnimRail: document.getElementById('archive-rail-animation'),
+    archiveTvRail: document.getElementById('archive-rail-tv'),
+
+    // Live TV Stage (ZappingTV)
+    liveStage: document.getElementById('live-stage'),
     liveVideo: document.getElementById('live-video'),
     liveTrack: document.getElementById('live-track'),
     statusBanner: document.getElementById('stream-status-banner'),
@@ -59,9 +78,11 @@
     btnNextWorking: document.getElementById('btn-next-working'),
 
     osd: document.getElementById('zapping-osd'),
+    btnOsdBackVod: document.getElementById('btn-osd-back-vod'),
     btnCloseOsd: document.getElementById('btn-close-osd'),
-    btnOpenGuide: document.getElementById('btn-open-guide'),
     floatingHud: document.getElementById('floating-hud'),
+    btnHudBackVod: document.getElementById('btn-hud-back-vod'),
+    btnOpenGuide: document.getElementById('btn-open-guide'),
     hudChNum: document.getElementById('hud-ch-num'),
     hudChName: document.getElementById('hud-ch-name'),
     hudChProgram: document.getElementById('hud-ch-program'),
@@ -72,7 +93,6 @@
     hudMuteLabel: document.getElementById('hud-mute-label'),
     btnHudFullscreen: document.getElementById('btn-hud-fullscreen'),
 
-    totalBadge: document.getElementById('total-channels-badge'),
     searchInput: document.getElementById('channel-search'),
     categoryPills: document.getElementById('category-pills'),
     dialListLabel: document.getElementById('dial-list-label'),
@@ -99,16 +119,7 @@
     previewFavText: document.getElementById('preview-fav-text'),
     btnPreviewHide: document.getElementById('btn-preview-hide'),
 
-    vodView: document.getElementById('vod-view'),
-    btnVodBackTv: document.getElementById('btn-vod-back-tv'),
-    btnVodPlayMalcolm: document.getElementById('btn-vod-play-malcolm'),
-    vodPlayLabel: document.getElementById('vod-play-label'),
-    btnVodMalcolm247: document.getElementById('btn-vod-malcolm-247'),
-    vodSeasonTabs: document.getElementById('vod-season-tabs'),
-    vodEpisodeGrid: document.getElementById('vod-episode-grid'),
-    archiveMoviesRail: document.getElementById('archive-rail-movies'),
-    archiveAnimRail: document.getElementById('archive-rail-animation'),
-
+    // VOD Player
     vodPlayerView: document.getElementById('vod-player-view'),
     btnVodClosePlayer: document.getElementById('btn-vod-close-player'),
     vodPlayerCode: document.getElementById('vod-player-code'),
@@ -120,6 +131,7 @@
     btnSubPlus: document.getElementById('btn-sub-plus'),
     vodSyncToast: document.getElementById('vod-sync-toast'),
 
+    // Archive Dialog
     archiveDialog: document.getElementById('archive-dialog'),
     archiveDialogTitle: document.getElementById('archive-dialog-title'),
     archiveDialogDesc: document.getElementById('archive-dialog-desc'),
@@ -141,14 +153,12 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      // Ignorar errores de cuota
+      // ignore
     }
   }
 
   function announce(msg) {
-    if (els.announcer) {
-      els.announcer.textContent = msg;
-    }
+    if (els.announcer) els.announcer.textContent = msg;
   }
 
   function escapeHtml(str) {
@@ -160,14 +170,16 @@
       .replaceAll("'", '&#39;');
   }
 
-  // Calcula qué episodio de Malcolm va sonando ahora mismo en el canal virtual 001
+  function formatClock(ms) {
+    return new Date(ms).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+
   function getMalcolmLivePosition() {
     const eps = state.malcolmEpisodes;
     if (!eps.length) return null;
 
     const totalSec = eps.reduce((acc, ep) => acc + (ep.durationSec || 1320), 0);
-    const nowSec = Math.floor(Date.now() / 1000);
-    let cursor = nowSec % totalSec;
+    let cursor = Math.floor(Date.now() / 1000) % totalSec;
 
     for (let i = 0; i < eps.length; i++) {
       const dur = eps[i].durationSec || 1320;
@@ -193,12 +205,6 @@
     };
   }
 
-  function formatClock(ms) {
-    const d = new Date(ms);
-    return d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
-  }
-
-  // Bloque horario simulado realista (bloques de 1h) para canales 24/7 sin XMLTV pesado
   function getLiveBlockMeta() {
     const now = new Date();
     const start = new Date(now);
@@ -230,6 +236,8 @@
   }
 
   async function init() {
+    bindEvents();
+
     try {
       const [channelsRes, malcolmRes] = await Promise.all([
         fetch('./data/channels.json'),
@@ -246,24 +254,16 @@
       }));
 
       state.allChannels = [...virtuals, ...liveList];
-      els.totalBadge.textContent = `${state.allChannels.length} canales 24/7 activos`;
+      els.navLiveCount.textContent = `(${state.allChannels.length.toLocaleString('es-CL')})`;
 
+      initVodMalcolm();
       renderCategoryPills();
       applyFilters();
-      initVodMalcolm();
-
-      const savedId = loadJson(STORAGE.LAST_CHANNEL, null);
-      const initial = state.filteredChannels.find((c) => c.id === savedId) || state.filteredChannels[0];
-      if (initial) {
-        selectChannelInDial(initial.id, false);
-        tuneChannel(initial.id, { hideOsd: false, autoUnmute: false });
-      }
+      loadArchiveCollections();
     } catch (err) {
       console.error('Error inicializando TEVE.cl:', err);
-      els.totalBadge.textContent = 'Error cargando canales';
     }
 
-    bindEvents();
     refreshIcons();
     startClockUpdater();
   }
@@ -271,11 +271,81 @@
   function startClockUpdater() {
     if (state.virtualTimer) clearInterval(state.virtualTimer);
     state.virtualTimer = setInterval(() => {
-      if (state.highlightedId) {
+      if (state.activeScreen === 'live' && state.highlightedId) {
         const ch = state.allChannels.find((c) => c.id === state.highlightedId);
         if (ch) updatePreviewCard(ch);
       }
     }, 15000);
+  }
+
+  // --- CAMBIO ENTRE VOD (NETFLIX) Y TV EN VIVO 24/7 (ZAPPINGTV) ---
+  function enterVodScreen() {
+    state.activeScreen = 'vod';
+    destroyHls();
+    els.liveVideo.pause();
+    els.liveVideo.removeAttribute('src');
+    els.liveVideo.load();
+
+    els.liveStage.classList.add('is-hidden');
+    els.homeView.classList.remove('hidden');
+
+    els.navTabVod.className = 'px-3.5 py-1.5 rounded-full bg-white text-black text-xs md:text-sm font-bold transition inline-flex items-center gap-1.5';
+    els.navTabLive.className = 'px-3.5 py-1.5 rounded-full text-slate-200 hover:text-white hover:bg-white/10 text-xs md:text-sm font-bold transition inline-flex items-center gap-1.5';
+    refreshIcons();
+  }
+
+  function enterLiveScreen({ lang = null, cat = null, channelId = null, autoTune = false } = {}) {
+    state.activeScreen = 'live';
+    if (lang !== null) {
+      state.activeLang = lang;
+      syncLangButtons();
+    }
+    if (cat !== null) {
+      state.activeCategory = cat;
+      renderCategoryPills();
+    }
+    state.activeMode = 'live';
+    syncModeButtons();
+    applyFilters();
+
+    els.homeView.classList.add('hidden');
+    els.liveStage.classList.remove('is-hidden');
+    setOsdVisible(!autoTune);
+
+    const savedId = loadJson(STORAGE.LAST_CHANNEL, null);
+    const target =
+      (channelId && state.allChannels.find((c) => c.id === channelId)) ||
+      state.filteredChannels.find((c) => c.id === savedId) ||
+      state.filteredChannels[0];
+
+    if (target) {
+      selectChannelInDial(target.id, !autoTune);
+      tuneChannel(target.id, { hideOsd: autoTune, autoUnmute: autoTune });
+    }
+    refreshIcons();
+  }
+
+  function syncLangButtons() {
+    document.querySelectorAll('.filter-lang-btn').forEach((b) => {
+      const active = b.dataset.lang === state.activeLang;
+      b.className = `filter-lang-btn px-3 py-1 rounded-full text-xs whitespace-nowrap transition ${
+        active ? 'bg-yellow-400 text-black font-bold' : 'bg-white/10 text-gray-200 hover:bg-white/20 font-semibold'
+      }`;
+    });
+  }
+
+  function syncModeButtons() {
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      if (btn.dataset.mode === 'vod') return;
+      const isCurrent = btn.dataset.mode === state.activeMode;
+      btn.setAttribute('aria-current', isCurrent ? 'page' : 'false');
+      btn.classList.toggle('bg-white/12', isCurrent);
+      btn.classList.toggle('text-white', isCurrent);
+      btn.classList.toggle('font-bold', isCurrent);
+      btn.classList.toggle('text-gray-400', !isCurrent);
+      const icon = btn.querySelector('i, svg');
+      if (icon) icon.classList.toggle('text-yellow-400', isCurrent);
+    });
   }
 
   function renderCategoryPills() {
@@ -286,7 +356,7 @@
         return `<button type="button" data-cat="${escapeHtml(cat)}" class="filter-cat-btn px-3 py-1 rounded-full text-xs whitespace-nowrap transition ${
           active
             ? 'bg-white text-black font-bold'
-            : 'bg-white/5 text-slate-300 hover:bg-white/15 font-medium'
+            : 'bg-white/5 text-gray-300 hover:bg-white/15 font-medium'
         }">${escapeHtml(cat)}</button>`;
       })
       .join('');
@@ -340,8 +410,8 @@
 
     if (!list.length) {
       els.dial.innerHTML = `
-        <div class="p-6 text-center text-slate-400 text-sm bg-white/5 rounded-xl border border-white/10">
-          No encontramos canales con ese filtro. Prueba limpiando la búsqueda o cambiando de idioma.
+        <div class="p-5 text-center text-gray-400 text-sm bg-white/5 rounded-xl border border-white/10">
+          No encontramos canales con ese filtro. Prueba limpiando la búsqueda.
         </div>`;
       return;
     }
@@ -369,7 +439,7 @@
             class="channel-dial-item ${selected ? 'is-selected' : ''}"
           >
             <span class="channel-num">${numStr}</span>
-            <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center overflow-hidden flex-none text-[10px] font-bold text-slate-300">
+            <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center overflow-hidden flex-none text-[10px] font-bold text-gray-300">
               ${
                 ch.logo
                   ? `<img src="${escapeHtml(ch.logo)}" alt="" loading="lazy" class="w-full h-full object-contain p-0.5" onerror="this.remove()">`
@@ -378,7 +448,7 @@
             </span>
             <span class="min-w-0 flex-1">
               <span class="block text-sm font-bold truncate">${escapeHtml(ch.name)}</span>
-              <span class="block text-[11px] text-slate-400 truncate">${escapeHtml(ch.category)} · ${escapeHtml(LANG_LABELS[ch.language] || ch.language)}</span>
+              <span class="block text-[11px] text-gray-400 truncate">${escapeHtml(ch.category)} · ${escapeHtml(LANG_LABELS[ch.language] || ch.language)}</span>
             </span>
             ${tuned ? '<span class="w-2 h-2 rounded-full bg-red-500 flex-none" title="Reproduciendo"></span>' : ''}
             ${isFav ? '<span class="text-yellow-400 text-xs flex-none" aria-label="Favorito">★</span>' : ''}
@@ -436,13 +506,19 @@
       const liveInfo = getMalcolmLivePosition();
       if (liveInfo) {
         els.previewPoster.src = liveInfo.episode.thumbnail || './fondomalcolm.webp';
+        els.previewPoster.classList.remove('hidden');
         els.previewProgram.textContent = `${liveInfo.episode.id} · ${liveInfo.episode.title}`;
         els.previewTimeRange.textContent = liveInfo.timeRange;
         els.previewProgressBar.style.width = `${liveInfo.progressPct}%`;
       }
     } else {
       const block = getLiveBlockMeta();
-      els.previewPoster.src = ch.poster || ch.logo || './fondomalcolm.webp';
+      if (ch.poster) {
+        els.previewPoster.src = ch.poster;
+        els.previewPoster.classList.remove('hidden');
+      } else {
+        els.previewPoster.classList.add('hidden');
+      }
       els.previewProgram.textContent = `Emisión continua 24/7 · ${ch.category}`;
       els.previewTimeRange.textContent = block.timeRange;
       els.previewProgressBar.style.width = `${block.progressPct}%`;
@@ -492,6 +568,9 @@
     hideStreamStatus();
     destroyHls();
     els.liveTrack.src = '';
+    if (els.liveVideo.textTracks && els.liveVideo.textTracks.length > 0) {
+      els.liveVideo.textTracks[0].mode = 'disabled';
+    }
     els.liveVideo.onended = null;
 
     if (autoUnmute) {
@@ -526,7 +605,9 @@
       els.liveVideo.play().catch(() => {});
     };
     els.liveVideo.onended = () => {
-      playVirtualMalcolmEpisode();
+      if (state.activeScreen === 'live' && state.tunedId === 'virtual-malcolm-247') {
+        playVirtualMalcolmEpisode();
+      }
     };
   }
 
@@ -603,11 +684,11 @@
   }
 
   function pokeFloatingHud() {
-    if (state.osdVisible || state.activeMode === 'vod') return;
+    if (state.activeScreen !== 'live' || state.osdVisible) return;
     els.floatingHud.classList.remove('is-idle');
     clearTimeout(state.hudTimer);
     state.hudTimer = setTimeout(() => {
-      if (!state.osdVisible) {
+      if (state.activeScreen === 'live' && !state.osdVisible) {
         els.floatingHud.classList.add('is-idle');
       }
     }, 3500);
@@ -660,41 +741,13 @@
     const tunedFav = state.tunedId ? state.favorites.has(state.tunedId) : false;
     els.btnHudFav.setAttribute('aria-pressed', tunedFav ? 'true' : 'false');
     els.btnHudFav.classList.toggle('text-yellow-400', tunedFav);
-
     if (state.highlightedId) {
       const ch = state.allChannels.find((c) => c.id === state.highlightedId);
       if (ch) updatePreviewCard(ch);
     }
   }
 
-  function setMode(mode) {
-    state.activeMode = mode;
-    document.querySelectorAll('.mode-btn').forEach((btn) => {
-      const isCurrent = btn.dataset.mode === mode;
-      btn.setAttribute('aria-current', isCurrent ? 'page' : 'false');
-      btn.classList.toggle('bg-white/12', isCurrent);
-      btn.classList.toggle('text-white', isCurrent);
-      btn.classList.toggle('font-bold', isCurrent);
-      btn.classList.toggle('text-slate-400', !isCurrent);
-      const icon = btn.querySelector('i, svg');
-      if (icon) icon.classList.toggle('text-yellow-400', isCurrent);
-    });
-
-    if (mode === 'vod') {
-      els.liveVideo.pause();
-      els.vodView.classList.remove('hidden');
-      els.osd.classList.add('is-hidden');
-      els.floatingHud.classList.add('is-idle');
-      if (!state.archiveLoaded) loadArchiveCollections();
-    } else {
-      els.vodView.classList.add('hidden');
-      setOsdVisible(true);
-      applyFilters();
-      if (els.liveVideo.paused) els.liveVideo.play().catch(() => {});
-    }
-  }
-
-  // --- SUBTÍTULOS SRT -> WebVTT ---
+  // --- SUBTÍTULOS ---
   function shiftTime(timeStr, offsetMs) {
     const parts = timeStr.split(/[:,]/);
     let totalMs =
@@ -756,50 +809,71 @@
     }
   }
 
-  // --- MODO ON DEMAND (MALCOLM + ARCHIVE.ORG) ---
+  // --- VOD MALCOLM + ARCHIVE.ORG ---
   function initVodMalcolm() {
     if (!state.malcolmEpisodes.length) return;
     const saved = loadJson(STORAGE.MALCOLM_PROGRESS, null);
     if (saved && saved.epId) {
-      els.vodPlayLabel.textContent = `Continuar viendo (${saved.epId})`;
+      els.heroPlayLabel.textContent = `CONTINUAR VIENDO (${saved.epId})`;
     }
-
     renderSeasonTabs();
     renderEpisodeGrid();
   }
 
   function renderSeasonTabs() {
     const seasons = [...new Set(state.malcolmEpisodes.map((e) => e.season))].sort((a, b) => a - b);
-    els.vodSeasonTabs.innerHTML = seasons
+    let html = seasons
       .map((s) => {
         const active = s === state.selectedSeason;
-        return `<button type="button" data-season="${s}" class="season-tab px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition ${
-          active ? 'bg-yellow-400 text-black' : 'bg-white/5 text-slate-300 hover:bg-white/15'
+        return `<button type="button" data-season="${s}" class="season-tab text-sm md:text-lg font-bold whitespace-nowrap transition pb-2 ${
+          active ? 'text-white border-b-2 md:border-b-4 border-red-600' : 'text-gray-500 hover:text-gray-300'
         }">Temporada ${s}</button>`;
       })
       .join('');
+
+    html += `
+      <a
+        href="https://la.movie/series/malcolm-el-de-en-medio-la-vida-sigue-siendo-injusta-2026"
+        target="_blank"
+        rel="noopener"
+        class="text-sm md:text-lg font-bold whitespace-nowrap transition pb-2 text-gray-500 hover:text-gray-300 inline-flex items-center gap-1.5"
+      >
+        <span>Temporada 8</span>
+        <i data-lucide="external-link" class="w-4 h-4" aria-hidden="true"></i>
+      </a>`;
+
+    els.seasonTabs.innerHTML = html;
+    refreshIcons();
   }
 
   function renderEpisodeGrid() {
     const eps = state.malcolmEpisodes.filter((e) => e.season === state.selectedSeason);
-    els.vodEpisodeGrid.innerHTML = eps
+    els.episodeGrid.innerHTML = eps
       .map(
         (ep) => `
-        <button type="button" data-ep-index="${ep.index}" class="vod-ep-card group text-left bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-yellow-400/60 rounded-2xl overflow-hidden transition flex flex-col">
-          <div class="aspect-video w-full relative bg-slate-900 overflow-hidden">
-            <img src="${escapeHtml(ep.thumbnail)}" alt="" loading="lazy" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition" onerror="this.src='./fondomalcolm.webp'">
-            <span class="absolute top-2 right-2 bg-black/80 text-white text-[11px] font-bold px-2 py-0.5 rounded-md">${escapeHtml(ep.id)}</span>
-          </div>
-          <div class="p-3.5 flex-1 flex flex-col gap-1">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-white line-clamp-1">${escapeHtml(ep.title)}</h3>
-              <span class="text-xs font-bold text-emerald-400">★ ${escapeHtml(ep.rating)}</span>
+        <button type="button" data-ep-index="${ep.index}" class="vod-ep-card group text-left bg-[#1a1c23] rounded-lg overflow-hidden hover:z-10 transition-transform duration-200 hover:scale-[1.03] shadow-xl flex flex-col border border-[#2a2c33] hover:border-gray-500">
+          <div class="aspect-video w-full relative overflow-hidden flex-shrink-0 flex items-center justify-center border-b border-[#2a2c33] bg-gray-900">
+            <img src="${escapeHtml(ep.thumbnail)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:opacity-80 transition-opacity" onerror="this.src='./fondomalcolm.webp'">
+            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+              <i data-lucide="play-circle" class="w-11 h-11 text-white drop-shadow-lg" aria-hidden="true"></i>
             </div>
-            <p class="text-xs text-slate-400 line-clamp-2 pretty-text">${escapeHtml(ep.summary)}</p>
+            <span class="absolute top-2 right-2 bg-black/80 text-gray-200 text-[11px] font-bold px-2 py-0.5 rounded border border-gray-700">22m</span>
+          </div>
+          <div class="p-3.5 flex-grow flex flex-col justify-start">
+            <div class="flex justify-between items-start mb-1 gap-2">
+              <h3 class="font-bold text-gray-200 text-xs md:text-sm leading-tight line-clamp-1 group-hover:text-white">
+                <span class="text-gray-400 mr-1">${escapeHtml(ep.id.split('E')[1])}.</span>${escapeHtml(ep.title)}
+              </h3>
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold text-green-400 bg-gray-900 px-1.5 py-0.5 rounded border border-gray-800 flex-none">
+                ★ ${escapeHtml(ep.rating)}
+              </span>
+            </div>
+            <p class="text-[11px] md:text-xs text-gray-400 line-clamp-3 mt-1 leading-relaxed pretty-text">${escapeHtml(ep.summary)}</p>
           </div>
         </button>`
       )
       .join('');
+    refreshIcons();
   }
 
   function openVodPlayer(ep, startTime = 0) {
@@ -821,274 +895,6 @@
       }
       els.vodVideo.play().catch(() => {});
     };
-  }
-
-  async function loadArchiveCollections() {
-    state.archiveLoaded = true;
-    await Promise.all([
-      fetchArchiveRail(ARCHIVE_COLLECTIONS.movies, els.archiveMoviesRail),
-      fetchArchiveRail(ARCHIVE_COLLECTIONS.animation, els.archiveAnimRail),
-    ]);
-  }
-
-  async function fetchArchiveRail(url, container) {
-    try {
-      const resp = await fetch(url);
-      const data = await resp.json();
-      const docs = (data.response && data.response.docs) || [];
-      if (!docs.length) {
-        container.innerHTML = '<p class="text-sm text-slate-400">No se encontraron títulos disponibles.</p>';
-        return;
-      }
-      container.innerHTML = docs
-        .map((doc) => {
-          const title = doc.title || 'Archivo Clásico';
-          const rawDesc = Array.isArray(doc.description) ? doc.description.join(' ') : doc.description || '';
-          const cleanDesc = rawDesc.replace(/<[^>]+>/g, '').slice(0, 400);
-          return `
-            <button
-              type="button"
-              class="archive-card flex-none w-52 text-left bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 hover:border-yellow-400/60 rounded-xl overflow-hidden transition"
-              data-archive-id="${escapeHtml(doc.identifier)}"
-              data-archive-title="${escapeHtml(title)}"
-              data-archive-desc="${escapeHtml(cleanDesc || 'Contenido clásico disponible en Archive.org.')}"
-            >
-              <div class="aspect-video bg-slate-900 overflow-hidden relative flex items-center justify-center">
-                <img src="https://archive.org/services/img/${encodeURIComponent(doc.identifier)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'">
-              </div>
-              <div class="p-3">
-                <p class="text-xs font-bold text-white line-clamp-2">${escapeHtml(title)}</p>
-                ${doc.year ? `<p class="text-[11px] text-slate-400 mt-1">${escapeHtml(doc.year)}</p>` : ''}
-              </div>
-            </button>`;
-        })
-        .join('');
-    } catch {
-      container.innerHTML = '<p class="text-sm text-slate-400">No se pudo conectar con Archive.org en este momento.</p>';
-    }
-  }
-
-  function bindEvents() {
-    // Filtro idioma
-    document.querySelectorAll('.filter-lang-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.activeLang = btn.dataset.lang;
-        document.querySelectorAll('.filter-lang-btn').forEach((b) => {
-          const active = b.dataset.lang === state.activeLang;
-          b.className = `filter-lang-btn px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition ${
-            active ? 'bg-yellow-400 text-black font-bold' : 'bg-white/10 text-slate-200 hover:bg-white/20 font-semibold'
-          }`;
-        });
-        applyFilters();
-      });
-    });
-
-    // Filtro categoría (delegación)
-    els.categoryPills.addEventListener('click', (e) => {
-      const btn = e.target.closest('.filter-cat-btn');
-      if (!btn) return;
-      state.activeCategory = btn.dataset.cat;
-      renderCategoryPills();
-      applyFilters();
-    });
-
-    // Buscador
-    els.searchInput.addEventListener('input', (e) => {
-      state.searchQuery = e.target.value;
-      applyFilters();
-    });
-
-    // Modos barra izquierda
-    document.querySelectorAll('.mode-btn').forEach((btn) => {
-      btn.addEventListener('click', () => setMode(btn.dataset.mode));
-    });
-
-    // Click en ruleta de canales
-    els.dial.addEventListener('click', (e) => {
-      if (e.target.closest('#btn-load-more-dial')) {
-        state.dialLimit += 250;
-        renderDial();
-        return;
-      }
-      const item = e.target.closest('.channel-dial-item');
-      if (!item) return;
-      const id = item.dataset.channelId;
-      if (state.highlightedId === id && state.tunedId === id) {
-        setOsdVisible(false);
-      } else if (state.highlightedId === id) {
-        tuneChannel(id, { hideOsd: true, autoUnmute: true });
-      } else {
-        selectChannelInDial(id, true);
-      }
-    });
-
-    // Navegación con flechas dentro de la ruleta (spatial navigation accesible)
-    els.dial.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        stepChannel(1);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        stepChannel(-1);
-      } else if (e.key === 'Enter' && state.highlightedId) {
-        e.preventDefault();
-        tuneChannel(state.highlightedId, { hideOsd: true, autoUnmute: true });
-      }
-    });
-
-    // Atajos globales en TV en Vivo
-    document.addEventListener('keydown', (e) => {
-      const target = e.composedPath()[0];
-      const isTyping = target && target.matches && target.matches('input, textarea, select, [contenteditable]');
-
-      if (e.key === 'Escape') {
-        if (!els.vodPlayerView.classList.contains('hidden')) {
-          closeVodPlayer();
-          return;
-        }
-        if (state.activeMode !== 'vod') {
-          e.preventDefault();
-          setOsdVisible(!state.osdVisible);
-        }
-        return;
-      }
-
-      if (isTyping || state.activeMode === 'vod' || els.archiveDialog.open) return;
-
-      if (e.key === '/') {
-        e.preventDefault();
-        if (!state.osdVisible) setOsdVisible(true);
-        els.searchInput.focus();
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        stepChannel(1);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        stepChannel(-1);
-      } else if (e.key === 'Enter' && state.osdVisible && state.highlightedId) {
-        e.preventDefault();
-        tuneChannel(state.highlightedId, { hideOsd: true, autoUnmute: true });
-      } else if (e.key.toLowerCase() === 'm') {
-        toggleMute();
-      } else if (e.key.toLowerCase() === 'f') {
-        toggleFavorite(state.osdVisible ? state.highlightedId : state.tunedId);
-      }
-    });
-
-    // Botones Preview / OSD / HUD
-    els.btnTuneSelected.addEventListener('click', () => {
-      if (state.highlightedId) tuneChannel(state.highlightedId, { hideOsd: true, autoUnmute: true });
-    });
-    els.btnPreviewFav.addEventListener('click', () => toggleFavorite(state.highlightedId));
-    els.btnPreviewHide.addEventListener('click', () => hideChannel(state.highlightedId));
-
-    els.btnCloseOsd.addEventListener('click', () => setOsdVisible(false));
-    els.btnOpenGuide.addEventListener('click', () => setOsdVisible(true));
-    els.btnHudPrev.addEventListener('click', () => stepChannel(-1));
-    els.btnHudNext.addEventListener('click', () => stepChannel(1));
-    els.btnHudFav.addEventListener('click', () => toggleFavorite(state.tunedId));
-    els.btnHudMute.addEventListener('click', toggleMute);
-    els.btnOsdMute.addEventListener('click', toggleMute);
-
-    els.btnHudFullscreen.addEventListener('click', () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
-    });
-
-    els.btnRetryStream.addEventListener('click', () => {
-      if (state.tunedId) tuneChannel(state.tunedId, { hideOsd: false, autoUnmute: !els.liveVideo.muted });
-    });
-    els.btnNextWorking.addEventListener('click', () => stepChannel(1));
-
-    // Mostrar HUD al mover mouse o tocar pantalla en TV fullscreen
-    document.addEventListener('mousemove', pokeFloatingHud);
-    document.addEventListener('touchstart', pokeFloatingHud, { passive: true });
-
-    // VOD eventos
-    els.btnVodBackTv.addEventListener('click', () => setMode('live'));
-    els.btnVodMalcolm247.addEventListener('click', () => {
-      setMode('live');
-      tuneChannel('virtual-malcolm-247', { hideOsd: true, autoUnmute: true });
-    });
-
-    els.btnVodPlayMalcolm.addEventListener('click', () => {
-      const saved = loadJson(STORAGE.MALCOLM_PROGRESS, null);
-      const target = (saved && state.malcolmEpisodes.find((e) => e.id === saved.epId)) || state.malcolmEpisodes[0];
-      if (target) openVodPlayer(target, saved ? saved.time : 0);
-    });
-
-    els.vodSeasonTabs.addEventListener('click', (e) => {
-      const btn = e.target.closest('.season-tab');
-      if (!btn) return;
-      state.selectedSeason = parseInt(btn.dataset.season, 10);
-      renderSeasonTabs();
-      renderEpisodeGrid();
-    });
-
-    els.vodEpisodeGrid.addEventListener('click', (e) => {
-      const card = e.target.closest('.vod-ep-card');
-      if (!card) return;
-      const ep = state.malcolmEpisodes[parseInt(card.dataset.epIndex, 10)];
-      if (ep) openVodPlayer(ep, 0);
-    });
-
-    els.btnVodClosePlayer.addEventListener('click', closeVodPlayer);
-    els.btnVodNext.addEventListener('click', () => {
-      if (!state.activeVodEp) return;
-      const next = state.malcolmEpisodes[state.activeVodEp.index + 1];
-      if (next) openVodPlayer(next, 0);
-    });
-
-    els.vodVideo.addEventListener('timeupdate', () => {
-      if (!state.activeVodEp || !els.vodVideo.duration) return;
-      const t = els.vodVideo.currentTime;
-      saveJson(STORAGE.MALCOLM_PROGRESS, { epId: state.activeVodEp.id, time: t });
-      els.vodPlayLabel.textContent = `Continuar viendo (${state.activeVodEp.id})`;
-      const left = els.vodVideo.duration - t;
-      if (left <= 45 && left > 0 && state.activeVodEp.index < state.malcolmEpisodes.length - 1) {
-        els.btnVodNext.classList.remove('hidden');
-      } else {
-        els.btnVodNext.classList.add('hidden');
-      }
-    });
-
-    els.vodVideo.addEventListener('ended', () => {
-      if (!state.activeVodEp) return;
-      const next = state.malcolmEpisodes[state.activeVodEp.index + 1];
-      if (next) openVodPlayer(next, 0);
-    });
-
-    els.btnSubMinus.addEventListener('click', () => adjustVodSubSync(-500));
-    els.btnSubPlus.addEventListener('click', () => adjustVodSubSync(500));
-
-    // Archive.org dialog
-    [els.archiveMoviesRail, els.archiveAnimRail].forEach((rail) => {
-      rail.addEventListener('click', (e) => {
-        const card = e.target.closest('.archive-card');
-        if (!card) return;
-        state.currentArchiveId = card.dataset.archiveId;
-        els.archiveDialogTitle.textContent = card.dataset.archiveTitle;
-        els.archiveDialogDesc.textContent = card.dataset.archiveDesc;
-        els.archiveDialogIframe.src = '';
-        els.archiveDialogVideoWrap.classList.add('hidden');
-        els.btnArchivePlay.classList.remove('hidden');
-        els.archiveDialog.showModal();
-      });
-    });
-
-    els.btnArchivePlay.addEventListener('click', () => {
-      if (!state.currentArchiveId) return;
-      els.archiveDialogIframe.src = `https://archive.org/embed/${encodeURIComponent(state.currentArchiveId)}?autoplay=1`;
-      els.archiveDialogVideoWrap.classList.remove('hidden');
-      els.btnArchivePlay.classList.add('hidden');
-    });
-
-    els.archiveDialog.addEventListener('close', () => {
-      els.archiveDialogIframe.src = '';
-    });
   }
 
   function closeVodPlayer() {
@@ -1113,10 +919,295 @@
     }
   }
 
-  function refreshIcons() {
-    if (window.lucide) {
-      window.lucide.createIcons();
+  async function loadArchiveCollections() {
+    await Promise.all([
+      fetchArchiveRail(ARCHIVE_COLLECTIONS.movies, els.archiveMoviesRail),
+      fetchArchiveRail(ARCHIVE_COLLECTIONS.animation, els.archiveAnimRail),
+      fetchArchiveRail(ARCHIVE_COLLECTIONS.tv, els.archiveTvRail),
+    ]);
+  }
+
+  async function fetchArchiveRail(url, container) {
+    try {
+      const resp = await fetch(url);
+      const data = await resp.json();
+      const docs = (data.response && data.response.docs) || [];
+      if (!docs.length) {
+        container.innerHTML = '<p class="text-sm text-gray-400">No se encontraron títulos disponibles.</p>';
+        return;
+      }
+      container.innerHTML = docs
+        .map((doc) => {
+          const title = doc.title || 'Archivo Clásico';
+          const rawDesc = Array.isArray(doc.description) ? doc.description.join(' ') : doc.description || '';
+          const cleanDesc = rawDesc.replace(/<[^>]+>/g, '').slice(0, 400);
+          return `
+            <button
+              type="button"
+              class="archive-card flex-none w-52 text-left bg-[#181a20] hover:bg-[#23262f] border border-white/10 hover:border-yellow-400/70 rounded-xl overflow-hidden transition"
+              data-archive-id="${escapeHtml(doc.identifier)}"
+              data-archive-title="${escapeHtml(title)}"
+              data-archive-desc="${escapeHtml(cleanDesc || 'Contenido clásico disponible en Archive.org.')}"
+            >
+              <div class="aspect-video bg-zinc-900 overflow-hidden relative flex items-center justify-center">
+                <span class="text-[11px] font-bold text-zinc-500 px-3 text-center line-clamp-2">${escapeHtml(title)}</span>
+                <img src="https://archive.org/services/img/${encodeURIComponent(doc.identifier)}" alt="" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">
+              </div>
+              <div class="p-3">
+                <p class="text-xs font-bold text-white line-clamp-2">${escapeHtml(title)}</p>
+                ${doc.year ? `<p class="text-[11px] text-gray-400 mt-1">${escapeHtml(doc.year)}</p>` : ''}
+              </div>
+            </button>`;
+        })
+        .join('');
+    } catch {
+      container.innerHTML = '<p class="text-sm text-gray-400">No se pudo conectar con Archive.org en este momento.</p>';
     }
+  }
+
+  function bindEvents() {
+    // Tabs globales Inicio / VOD vs TV en Vivo
+    els.navTabVod.addEventListener('click', enterVodScreen);
+    els.navTabLive.addEventListener('click', () => enterLiveScreen());
+    els.btnHeroLiveTv.addEventListener('click', () => enterLiveScreen());
+    els.btnSeeAllChannels.addEventListener('click', () => enterLiveScreen());
+    els.btnHeroMalcolm247.addEventListener('click', () => {
+      enterLiveScreen({ channelId: 'virtual-malcolm-247', autoTune: true });
+    });
+
+    // Tarjetas rápidas de TV en Vivo en Home
+    document.querySelectorAll('.quick-live-card').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.quickChannel) {
+          enterLiveScreen({ channelId: btn.dataset.quickChannel, autoTune: true });
+        } else {
+          enterLiveScreen({
+            lang: btn.dataset.quickLang || 'all',
+            cat: btn.dataset.quickCat || 'Todas',
+            autoTune: false,
+          });
+        }
+      });
+    });
+
+    // Malcolm VOD
+    els.btnHeroPlay.addEventListener('click', () => {
+      const saved = loadJson(STORAGE.MALCOLM_PROGRESS, null);
+      const target = (saved && state.malcolmEpisodes.find((e) => e.id === saved.epId)) || state.malcolmEpisodes[0];
+      if (target) openVodPlayer(target, saved ? saved.time : 0);
+    });
+
+    els.seasonTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.season-tab');
+      if (!btn) return;
+      state.selectedSeason = parseInt(btn.dataset.season, 10);
+      renderSeasonTabs();
+      renderEpisodeGrid();
+    });
+
+    els.episodeGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('.vod-ep-card');
+      if (!card) return;
+      const ep = state.malcolmEpisodes[parseInt(card.dataset.epIndex, 10)];
+      if (ep) openVodPlayer(ep, 0);
+    });
+
+    els.btnVodClosePlayer.addEventListener('click', closeVodPlayer);
+    els.btnVodNext.addEventListener('click', () => {
+      if (!state.activeVodEp) return;
+      const next = state.malcolmEpisodes[state.activeVodEp.index + 1];
+      if (next) openVodPlayer(next, 0);
+    });
+
+    els.vodVideo.addEventListener('timeupdate', () => {
+      if (!state.activeVodEp || !els.vodVideo.duration) return;
+      const t = els.vodVideo.currentTime;
+      saveJson(STORAGE.MALCOLM_PROGRESS, { epId: state.activeVodEp.id, time: t });
+      els.heroPlayLabel.textContent = `CONTINUAR VIENDO (${state.activeVodEp.id})`;
+      const left = els.vodVideo.duration - t;
+      if (left <= 45 && left > 0 && state.activeVodEp.index < state.malcolmEpisodes.length - 1) {
+        els.btnVodNext.classList.remove('hidden');
+      } else {
+        els.btnVodNext.classList.add('hidden');
+      }
+    });
+
+    els.vodVideo.addEventListener('ended', () => {
+      if (!state.activeVodEp) return;
+      const next = state.malcolmEpisodes[state.activeVodEp.index + 1];
+      if (next) openVodPlayer(next, 0);
+    });
+
+    els.btnSubMinus.addEventListener('click', () => adjustVodSubSync(-500));
+    els.btnSubPlus.addEventListener('click', () => adjustVodSubSync(500));
+
+    // Archive.org rails
+    [els.archiveMoviesRail, els.archiveAnimRail, els.archiveTvRail].forEach((rail) => {
+      rail.addEventListener('click', (e) => {
+        const card = e.target.closest('.archive-card');
+        if (!card) return;
+        state.currentArchiveId = card.dataset.archiveId;
+        els.archiveDialogTitle.textContent = card.dataset.archiveTitle;
+        els.archiveDialogDesc.textContent = card.dataset.archiveDesc;
+        els.archiveDialogIframe.src = '';
+        els.archiveDialogVideoWrap.classList.add('hidden');
+        els.btnArchivePlay.classList.remove('hidden');
+        els.archiveDialog.showModal();
+      });
+    });
+
+    els.btnArchivePlay.addEventListener('click', () => {
+      if (!state.currentArchiveId) return;
+      els.archiveDialogIframe.src = `https://archive.org/embed/${encodeURIComponent(state.currentArchiveId)}?autoplay=1`;
+      els.archiveDialogVideoWrap.classList.remove('hidden');
+      els.btnArchivePlay.classList.add('hidden');
+    });
+
+    els.archiveDialog.addEventListener('close', () => {
+      els.archiveDialogIframe.src = '';
+    });
+
+    // Live TV OSD & HUD
+    els.btnOsdBackVod.addEventListener('click', enterVodScreen);
+    els.btnHudBackVod.addEventListener('click', enterVodScreen);
+    els.btnCloseOsd.addEventListener('click', () => setOsdVisible(false));
+    els.btnOpenGuide.addEventListener('click', () => setOsdVisible(true));
+
+    document.querySelectorAll('.filter-lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeLang = btn.dataset.lang;
+        syncLangButtons();
+        applyFilters();
+      });
+    });
+
+    els.categoryPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-cat-btn');
+      if (!btn) return;
+      state.activeCategory = btn.dataset.cat;
+      renderCategoryPills();
+      applyFilters();
+    });
+
+    els.searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      applyFilters();
+    });
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        if (mode === 'vod') {
+          enterVodScreen();
+          return;
+        }
+        state.activeMode = mode;
+        syncModeButtons();
+        applyFilters();
+      });
+    });
+
+    els.dial.addEventListener('click', (e) => {
+      if (e.target.closest('#btn-load-more-dial')) {
+        state.dialLimit += 250;
+        renderDial();
+        return;
+      }
+      const item = e.target.closest('.channel-dial-item');
+      if (!item) return;
+      const id = item.dataset.channelId;
+      if (state.highlightedId === id && state.tunedId === id) {
+        setOsdVisible(false);
+      } else if (state.highlightedId === id) {
+        tuneChannel(id, { hideOsd: true, autoUnmute: true });
+      } else {
+        selectChannelInDial(id, true);
+      }
+    });
+
+    els.dial.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        stepChannel(1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        stepChannel(-1);
+      } else if (e.key === 'Enter' && state.highlightedId) {
+        e.preventDefault();
+        tuneChannel(state.highlightedId, { hideOsd: true, autoUnmute: true });
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!els.vodPlayerView.classList.contains('hidden')) {
+          closeVodPlayer();
+          return;
+        }
+        if (state.activeScreen === 'live') {
+          e.preventDefault();
+          setOsdVisible(!state.osdVisible);
+        }
+        return;
+      }
+
+      if (state.activeScreen !== 'live' || els.archiveDialog.open) return;
+
+      const target = e.composedPath()[0];
+      const isTyping = target && target.matches && target.matches('input, textarea, select, [contenteditable]');
+      if (isTyping) return;
+
+      if (e.key === '/') {
+        e.preventDefault();
+        if (!state.osdVisible) setOsdVisible(true);
+        els.searchInput.focus();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        stepChannel(1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        stepChannel(-1);
+      } else if (e.key === 'Enter' && state.osdVisible && state.highlightedId) {
+        e.preventDefault();
+        tuneChannel(state.highlightedId, { hideOsd: true, autoUnmute: true });
+      } else if (e.key.toLowerCase() === 'm') {
+        toggleMute();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFavorite(state.osdVisible ? state.highlightedId : state.tunedId);
+      }
+    });
+
+    els.btnTuneSelected.addEventListener('click', () => {
+      if (state.highlightedId) tuneChannel(state.highlightedId, { hideOsd: true, autoUnmute: true });
+    });
+    els.btnPreviewFav.addEventListener('click', () => toggleFavorite(state.highlightedId));
+    els.btnPreviewHide.addEventListener('click', () => hideChannel(state.highlightedId));
+
+    els.btnHudPrev.addEventListener('click', () => stepChannel(-1));
+    els.btnHudNext.addEventListener('click', () => stepChannel(1));
+    els.btnHudFav.addEventListener('click', () => toggleFavorite(state.tunedId));
+    els.btnHudMute.addEventListener('click', toggleMute);
+    els.btnOsdMute.addEventListener('click', toggleMute);
+
+    els.btnHudFullscreen.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    els.btnRetryStream.addEventListener('click', () => {
+      if (state.tunedId) tuneChannel(state.tunedId, { hideOsd: false, autoUnmute: !els.liveVideo.muted });
+    });
+    els.btnNextWorking.addEventListener('click', () => stepChannel(1));
+
+    document.addEventListener('mousemove', pokeFloatingHud);
+    document.addEventListener('touchstart', pokeFloatingHud, { passive: true });
+  }
+
+  function refreshIcons() {
+    if (window.lucide) window.lucide.createIcons();
   }
 
   document.addEventListener('DOMContentLoaded', init);
