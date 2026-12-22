@@ -4,16 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
-  <title>Contacto — TEVE.cl</title>
-  <meta name="description" content="Ponte en contacto con TEVE.cl para reportar canales caídos, sugerencias o solicitudes de retiro DMCA.">
+  <meta name="theme-color" content="#0f0f0f">
+  <title>Contacto y solicitudes de derechos de autor — TEVE.cl</title>
+  <meta name="description" content="Formulario de contacto de TEVE.cl para reportar señales, enviar sugerencias y preparar solicitudes relacionadas con derechos de autor.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://teve.cl/contacto.html">
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-[#0f0f0f] text-gray-200 min-h-screen flex flex-col">
-  <header class="border-b border-white/10 bg-black/80 px-6 py-4">
-    <div class="max-w-4xl mx-auto flex items-center justify-between">
-      <a href="/" class="font-black text-xl tracking-tighter flex items-center gap-2 text-white">
+  <header class="border-b border-white/10 bg-black/80 px-4 sm:px-6 py-4">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-4">
+      <a href="/" class="font-black text-xl tracking-tighter flex items-center gap-2 text-white" aria-label="TEVE.cl, inicio">
         <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-yellow-400 text-black font-black text-xs">TV</span>
         <span>TEVE<span class="text-yellow-400">.cl</span></span>
       </a>
@@ -21,44 +22,132 @@
     </div>
   </header>
 
-  <main class="flex-grow max-w-4xl mx-auto w-full px-6 py-12 space-y-8">
+  <main class="flex-grow max-w-3xl mx-auto w-full px-4 sm:px-6 py-10 sm:py-14 space-y-8">
     <div>
-      <h1 class="text-3xl font-black text-white mb-2">Contacto</h1>
-      <p class="text-sm text-gray-400">Reporta un canal caído, envía sugerencias o realiza consultas sobre derechos de autor.</p>
+      <p class="text-xs font-bold tracking-[.2em] uppercase text-yellow-400 mb-2">TEVE.cl · Atención</p>
+      <h1 class="text-3xl sm:text-4xl font-black text-white mb-3">Contacto</h1>
+      <p class="text-sm sm:text-base text-gray-400 leading-relaxed">Utiliza este formulario para reportar una señal, compartir una sugerencia o preparar una solicitud relacionada con derechos de autor.</p>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-2">
-      <div class="bg-[#181a20] border border-white/10 rounded-xl p-6 space-y-3">
-        <h2 class="text-lg font-bold text-white">Sitio web y redes</h2>
-        <p class="text-sm text-gray-400 leading-relaxed">TEVE.cl es un proyecto curado por Dan Tagle. Puedes contactarnos directamente a través de los siguientes enlaces oficiales:</p>
-        <ul class="space-y-2 text-sm">
-          <li><a href="https://dantagle.cl" target="_blank" rel="noopener" class="text-yellow-400 hover:text-yellow-300 underline font-medium">dantagle.cl</a></li>
-          <li><a href="https://linkedin.com/in/dantagle" target="_blank" rel="noopener" class="text-yellow-400 hover:text-yellow-300 underline font-medium">LinkedIn (dantagle)</a></li>
-          <li><a href="https://behance.net/dantagle" target="_blank" rel="noopener" class="text-yellow-400 hover:text-yellow-300 underline font-medium">Behance (dantagle)</a></li>
-        </ul>
+    <section class="rounded-xl border border-amber-400/30 bg-amber-400/5 p-4 sm:p-5" aria-label="Aviso sobre el formulario">
+      <div class="flex gap-3">
+        <span class="text-amber-300 text-lg" aria-hidden="true">ⓘ</span>
+        <div>
+          <h2 class="font-bold text-amber-200 text-sm mb-1">Formulario en modo de demostración</h2>
+          <p class="text-sm text-gray-300 leading-relaxed">Por ahora, el formulario solo valida los datos y muestra una confirmación en esta página. <strong class="text-white">No envía, almacena ni transmite información.</strong> Por lo tanto, completar este formulario no constituye una notificación formal ni garantiza que TEVE.cl reciba una solicitud de retiro.</p>
+        </div>
+      </div>
+    </section>
+
+    <form id="contact-form" class="bg-[#181a20] border border-white/10 rounded-xl p-5 sm:p-7 space-y-5" novalidate>
+      <div>
+        <label for="reason" class="block text-sm font-semibold text-white mb-2">Motivo de contacto</label>
+        <select id="reason" name="reason" required class="w-full rounded-lg bg-black/40 border border-white/15 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400">
+          <option value="copyright">Solicitud de retiro por derechos de autor</option>
+          <option value="broken">Reportar canal o enlace caído</option>
+          <option value="suggestion">Sugerir un canal o contenido</option>
+          <option value="other">Otra consulta</option>
+        </select>
       </div>
 
-      <div class="bg-[#181a20] border border-white/10 rounded-xl p-6 space-y-3">
-        <h2 class="text-lg font-bold text-white">Motivos frecuentes</h2>
-        <ul class="list-disc pl-5 space-y-1.5 text-sm text-gray-400">
-          <li><strong class="text-gray-200">Canal caído:</strong> indica el número o nombre del canal.</li>
-          <li><strong class="text-gray-200">Sugerir un canal público:</strong> comparte el nombre y enlace oficial.</li>
-          <li><strong class="text-gray-200">DMCA:</strong> revisa primero los requisitos en <a href="/dmca.html" class="text-yellow-400 underline hover:text-yellow-300">DMCA / Derechos de Autor</a>.</li>
-        </ul>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label for="name" class="block text-sm font-semibold text-white mb-2">Nombre completo</label>
+          <input id="name" name="name" autocomplete="name" required maxlength="120" class="w-full rounded-lg bg-black/40 border border-white/15 px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="Tu nombre">
+        </div>
+        <div>
+          <label for="email" class="block text-sm font-semibold text-white mb-2">Correo de contacto</label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="180" class="w-full rounded-lg bg-black/40 border border-white/15 px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="nombre@dominio.com">
+        </div>
       </div>
-    </div>
+
+      <div id="rights-fields" class="space-y-5">
+        <div>
+          <label for="organization" class="block text-sm font-semibold text-white mb-2">Titular de derechos u organización (si corresponde)</label>
+          <input id="organization" name="organization" maxlength="180" class="w-full rounded-lg bg-black/40 border border-white/15 px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="Nombre de la organización">
+        </div>
+        <div>
+          <label for="work" class="block text-sm font-semibold text-white mb-2">Obra o contenido protegido</label>
+          <input id="work" name="work" maxlength="240" class="w-full rounded-lg bg-black/40 border border-white/15 px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="Título de la obra, programa o transmisión">
+        </div>
+        <div>
+          <label for="url" class="block text-sm font-semibold text-white mb-2">URL exacta en TEVE.cl que deseas reportar</label>
+          <input id="url" name="url" type="url" maxlength="1000" class="w-full rounded-lg bg-black/40 border border-white/15 px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="https://teve.cl/...">
+        </div>
+      </div>
+
+      <div>
+        <label for="message" class="block text-sm font-semibold text-white mb-2">Detalles de la solicitud</label>
+        <textarea id="message" name="message" rows="5" required maxlength="5000" class="w-full rounded-lg bg-black/40 border border-white/15 px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="Describe el motivo de tu contacto e incluye los enlaces relevantes."></textarea>
+      </div>
+
+      <label class="flex items-start gap-3 text-sm text-gray-300 leading-relaxed">
+        <input id="declaration" type="checkbox" required class="mt-1 h-4 w-4 accent-yellow-400">
+        <span>Declaro que la información proporcionada es correcta y, si corresponde, que estoy autorizado/a para realizar este reporte.</span>
+      </label>
+
+      <button type="submit" class="w-full sm:w-auto rounded-lg bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold px-6 py-3 transition focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#181a20]">Probar formulario</button>
+
+      <p class="text-xs text-gray-500">No adjuntes documentos confidenciales ni información sensible: los datos ingresados no se envían ni se guardan.</p>
+
+      <div id="form-result" class="hidden rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-4 text-sm text-emerald-100" role="status" aria-live="polite"></div>
+    </form>
+
+    <p class="text-sm text-gray-500">Para conocer los antecedentes que debe contener una solicitud formal, revisa <a href="/dmca.html" class="text-yellow-400 underline hover:text-yellow-300">DMCA / Derechos de Autor</a>.</p>
   </main>
 
   <footer class="w-full bg-[#050505] text-gray-500 text-xs text-center py-8 px-6 border-t border-gray-800/50">
     <div class="max-w-4xl mx-auto flex flex-col gap-3">
-      <div class="flex flex-wrap items-center justify-center gap-4 text-gray-400 font-medium">
+      <nav class="flex flex-wrap items-center justify-center gap-4 text-gray-400 font-medium" aria-label="Enlaces legales">
         <a href="/privacidad.html" class="hover:text-white transition">Política de Privacidad</a>
         <a href="/terminos.html" class="hover:text-white transition">Términos y Condiciones</a>
         <a href="/dmca.html" class="hover:text-white transition">DMCA / Derechos de Autor</a>
-        <a href="/contacto.html" class="text-white transition">Contacto</a>
-      </div>
-      <p>TEVE.cl — Proyecto curado por <a href="https://dantagle.cl" target="_blank" rel="noopener" class="text-gray-300 hover:text-white underline">dantagle.cl</a>.</p>
+        <a href="/contacto.html" class="text-white transition" aria-current="page">Contacto</a>
+      </nav>
+      <p>TEVE.cl — Contacto y reportes.</p>
     </div>
   </footer>
+
+  <script>
+    (() => {
+      const form = document.getElementById('contact-form');
+      const reason = document.getElementById('reason');
+      const rightsFields = document.getElementById('rights-fields');
+      const result = document.getElementById('form-result');
+
+      reason.addEventListener('change', () => {
+        rightsFields.classList.toggle('hidden', reason.value !== 'copyright');
+      });
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        result.classList.add('hidden');
+
+        if (!form.reportValidity()) return;
+
+        const urlField = document.getElementById('url');
+        if (reason.value === 'copyright' && urlField.value) {
+          try {
+            const parsed = new URL(urlField.value);
+            if (parsed.protocol !== 'https:' || parsed.hostname !== 'teve.cl' && !parsed.hostname.endsWith('.teve.cl')) {
+              urlField.setCustomValidity('Ingresa una URL https://teve.cl válida.');
+              urlField.reportValidity();
+              urlField.setCustomValidity('');
+              return;
+            }
+          } catch {
+            urlField.setCustomValidity('Ingresa una URL válida de TEVE.cl.');
+            urlField.reportValidity();
+            urlField.setCustomValidity('');
+            return;
+          }
+        }
+
+        result.textContent = 'Prueba completada correctamente. Esta es solo una demostración: no se envió ni guardó ningún dato y TEVE.cl no ha recibido esta solicitud.';
+        result.classList.remove('hidden');
+        result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    })();
+  </script>
 </body>
 </html>
