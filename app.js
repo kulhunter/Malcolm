@@ -260,6 +260,10 @@
       renderCategoryPills();
       applyFilters();
       loadArchiveCollections();
+
+      // La portada de TEVE.cl abre directamente la guía de TV en vivo.
+      // Malcolm y el resto del catálogo quedan disponibles desde Series / VOD.
+      enterLiveScreen();
     } catch (err) {
       console.error('Error inicializando TEVE.cl:', err);
     }
