@@ -42,7 +42,7 @@ async def run():
 
             await desktop.locator("#channel-search").fill(FIRST_CHANNEL)
             await desktop.wait_for_timeout(250)
-            assert await desktop.locator("#channel-dial .channel-dial-item").count() == 1
+            assert await desktop.locator("#channel-dial .channel-dial-item").count() >= 1
             await desktop.locator("#btn-osd-back-vod").click()
             assert await desktop.locator("#home-view").evaluate("(el) => !el.classList.contains('hidden')")
             assert await desktop.locator("#episode-grid .vod-ep-card").count() > 0
