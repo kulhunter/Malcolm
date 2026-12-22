@@ -1,0 +1,266 @@
+:root {
+  color-scheme: dark;
+  --bg-base: #07090d;
+  --bg-surface: rgba(16, 20, 28, 0.84);
+  --bg-glass: rgba(255, 255, 255, 0.08);
+  --bg-glass-hover: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-yellow: #facc15;
+  --accent-yellow-ink: #0a0c10;
+  --accent-red: #ef4444;
+  --target-size: 28px;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.25);
+  --scrollbar-track: transparent;
+  accent-color: var(--accent-yellow);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+:where(button, a, input, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent-yellow);
+  outline-offset: 2px;
+}
+
+:where(button, input:not([type="checkbox"], [type="radio"]), select, [role="option"]) {
+  min-block-size: var(--target-size);
+}
+
+/* Scrollbar limpio para riel de canales y filtros */
+.custom-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .custom-scroll {
+    scrollbar-width: auto;
+  }
+  .custom-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  .custom-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Fondo y Stage de TV en Vivo */
+.tv-stage {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  background: #000;
+}
+
+.live-video-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.live-video-layer video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+/* OSD Overlay estilo ZappingTV */
+.zapping-osd {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  padding-top: max(1rem, env(safe-area-inset-top, 0px));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  background:
+    radial-gradient(circle at 60% 45%, rgba(10, 14, 22, 0.42) 0%, rgba(5, 7, 11, 0.88) 72%),
+    linear-gradient(90deg, rgba(5, 7, 11, 0.94) 0%, rgba(5, 7, 11, 0.72) 48%, rgba(5, 7, 11, 0.86) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: opacity 0.22s ease;
+}
+
+.zapping-osd.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zapping-osd {
+    transition: opacity 0.24s ease, transform 0.24s ease;
+  }
+  .zapping-osd.is-hidden {
+    transform: scale(1.015);
+  }
+}
+
+/* Ruleta de canales */
+.channel-dial-item {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.48);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.channel-dial-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.channel-dial-item.is-selected {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.channel-dial-item .channel-num {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  font-weight: 700;
+  min-width: 2.4rem;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.channel-dial-item.is-selected .channel-num {
+  color: var(--accent-yellow);
+}
+
+/* Tarjeta Preview estilo ZappingTV */
+.preview-card {
+  position: relative;
+  border: 2px solid var(--accent-yellow);
+  border-radius: 0.9rem;
+  overflow: hidden;
+  background: #0e121a;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(250, 204, 21, 0.2);
+}
+
+/* Barra de progreso blanca estilo ZappingTV */
+.epg-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.epg-progress-fill {
+  height: 100%;
+  background: #ffffff;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+/* HUD discreto cuando ves TV sin la guía */
+.floating-hud {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 15;
+  padding: 1rem max(1.25rem, env(safe-area-inset-right, 0px)) max(1.25rem, env(safe-area-inset-bottom, 0px)) max(1.25rem, env(safe-area-inset-left, 0px));
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.35) 65%, transparent 100%);
+  transition: opacity 0.25s ease;
+}
+
+.floating-hud.is-idle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Dialog nativo para Archive.org VOD */
+dialog.vod-dialog {
+  max-width: min(920px, 94vw);
+  width: 100%;
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  background: #11151d;
+  color: var(--text-primary);
+  padding: 0;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8);
+}
+
+dialog.vod-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+/* Subtítulos legibles en video */
+video::cue {
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: 1.05em;
+  text-shadow: 0 2px 4px #000;
+}
+
+.balance-heading {
+  text-wrap: balance;
+}
+
+.pretty-text {
+  text-wrap: pretty;
+}

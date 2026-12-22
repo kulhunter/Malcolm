@@ -1,691 +1,408 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DanTagleTV - Malcolm in the Middle</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    
-    <style>
-        /* Estilos personalizados para el scrollbar */
-        .scrollbar-hide::-webkit-scrollbar {
-            display: none;
-        }
-        .scrollbar-hide {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .line-clamp-1 {
-            display: -webkit-box;
-            -webkit-line-clamp: 1;
-            -webkit-box-orient: vertical;  
-            overflow: hidden;
-        }
-        .line-clamp-3 {
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;  
-            overflow: hidden;
-        }
-        .line-clamp-4 {
-            display: -webkit-box;
-            -webkit-line-clamp: 4;
-            -webkit-box-orient: vertical;  
-            overflow: hidden;
-        }
-        /* Transición suave para controles del reproductor */
-        .player-controls-fade {
-            transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
-        }
-        .hide-controls {
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(-10px);
-        }
-        .hide-controls-bottom {
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(10px);
-        }
-    </style>
-</head>
-<body class="bg-[#0f0f0f] text-white font-sans selection:bg-blue-500 min-h-screen overflow-x-hidden flex flex-col">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>TEVE.cl — TV en Vivo 24/7 y Streaming Gratis</title>
+  <meta name="description" content="TV en vivo gratuita 24/7 en español, inglés y Chile, más series y cine On Demand en TEVE.cl.">
 
-    <div id="catalog-view" class="block flex-grow flex flex-col">
-        <nav class="absolute top-0 w-full z-50 bg-gradient-to-b from-black/80 via-black/40 to-transparent px-4 md:px-8 py-4 flex items-center justify-between">
-            <div class="flex items-center">
-                <h1 class="text-white font-black text-xl tracking-tighter flex items-center gap-1 cursor-pointer" onclick="window.scrollTo(0,0)">
-                    <i data-lucide="tv" class="w-6 h-6 text-blue-500"></i> <span class="hidden md:inline">DanTagleTV</span>
-                </h1>
+  <link rel="preload" as="image" href="./fondomalcolm.webp" fetchpriority="high">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="bg-[#07090d] text-slate-100 min-h-screen">
+  <a href="#main-stage" class="visually-hidden">Ir al contenido principal</a>
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="main-stage" class="tv-stage">
+    <!-- CAPA DE VIDEO EN VIVO (SIEMPRE DETRÁS EN MODO TV) -->
+    <div id="live-video-layer" class="live-video-layer">
+      <video
+        id="live-video"
+        playsinline
+        autoplay
+        muted
+        width="1920"
+        height="1080"
+        aria-label="Reproductor de televisión en vivo"
+      >
+        <track id="live-track" label="Español" kind="subtitles" srclang="es" src="">
+      </video>
+
+      <!-- Estado de carga / error amigable sobre el video -->
+      <div id="stream-status-banner" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none p-6 z-10">
+        <div class="bg-black/85 border border-white/15 backdrop-blur-md rounded-2xl px-6 py-5 max-w-md text-center pointer-events-auto shadow-2xl">
+          <p id="stream-status-title" class="text-base font-bold text-white mb-1">Conectando señal...</p>
+          <p id="stream-status-desc" class="text-sm text-slate-300 mb-4 pretty-text">Cargando transmisión 24/7.</p>
+          <div class="flex items-center justify-center gap-3">
+            <button type="button" id="btn-retry-stream" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-semibold text-white transition">
+              Reintentar
+            </button>
+            <button type="button" id="btn-next-working" class="px-4 py-2 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-sm font-bold text-black transition">
+              Siguiente canal ↓
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HUD FLOTANTE DISCRETO CUANDO VES PANTALLA COMPLETA -->
+    <div id="floating-hud" class="floating-hud is-idle">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="btn-open-guide" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-sm shadow-lg transition">
+            <i data-lucide="layout-list" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Guía [ESC]</span>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="hud-ch-num" class="text-yellow-400 font-extrabold text-sm tabular-nums">001</span>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-red-600/90 text-white px-2 py-0.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span> En vivo
+              </span>
             </div>
-            
-            <div class="flex items-center gap-4 md:gap-8 text-xs md:text-sm font-semibold text-gray-200">
-                <a href="https://kulhunter.github.io/ArchiveTV/" target="_blank" class="hover:text-white transition drop-shadow-md hidden md:block">ArchiveTV</a>
-                <a href="https://dantagle.cl" target="_blank" class="hover:text-white transition drop-shadow-md hidden md:block">dantagle.cl</a>
-                <a href="https://linkedin.com/in/dantagle" target="_blank" class="hover:text-white transition drop-shadow-md hidden md:block">LinkedIn</a>
-                <a href="https://behance.net/dantagle" target="_blank" class="hover:text-white transition drop-shadow-md hidden md:block">Behance</a>
-                
-                <a href="https://dantagle.cl" target="_blank" class="md:hidden hover:text-white transition"><i data-lucide="globe" class="w-5 h-5"></i></a>
-                <a href="https://linkedin.com/in/dantagle" target="_blank" class="md:hidden hover:text-white transition"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
-            </div>
+            <p id="hud-ch-name" class="text-sm md:text-base font-bold text-white truncate">TEVE.cl</p>
+            <p id="hud-ch-program" class="text-xs text-slate-300 truncate">Transmisión 24/7</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-hud-prev" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition" aria-label="Canal anterior">
+            <i data-lucide="chevron-up" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="btn-hud-next" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition" aria-label="Siguiente canal">
+            <i data-lucide="chevron-down" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="btn-hud-fav" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition inline-flex items-center gap-1.5" aria-label="Agregar o quitar de favoritos" aria-pressed="false">
+            <i data-lucide="heart" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="btn-hud-mute" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition inline-flex items-center gap-1.5">
+            <i data-lucide="volume-x" class="w-4 h-4" aria-hidden="true"></i>
+            <span id="hud-mute-label" class="hidden sm:inline">Activar sonido</span>
+          </button>
+          <button type="button" id="btn-hud-fullscreen" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition" aria-label="Pantalla completa">
+            <i data-lucide="maximize-2" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GUÍA ESTILO ZAPPINGTV (OSD) -->
+    <section id="zapping-osd" class="zapping-osd" aria-label="Guía de canales en vivo">
+      <!-- Top Bar -->
+      <header class="w-full max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <button type="button" id="btn-close-osd" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition text-xs font-bold tracking-wider" aria-label="Ocultar guía y ver pantalla completa">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+            <span>[ESC]</span>
+          </button>
+          <h1 class="text-lg md:text-xl font-black tracking-tight flex items-center gap-2 text-white">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-yellow-400 text-black font-black text-sm">TV</span>
+            <span>TEVE<span class="text-yellow-400">.cl</span></span>
+          </h1>
+          <span id="total-channels-badge" class="hidden sm:inline-flex text-xs font-semibold text-slate-300 bg-white/10 px-2.5 py-1 rounded-full">
+            Cargando canales...
+          </span>
+        </div>
+
+        <!-- Buscador -->
+        <search class="flex-1 min-w-[200px] max-w-md">
+          <div class="relative flex items-center">
+            <label for="channel-search" class="visually-hidden">Buscar canal 24/7 por nombre, país o categoría</label>
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" aria-hidden="true"></i>
+            <input
+              id="channel-search"
+              type="search"
+              placeholder="Buscar canal (ej: Cine, Chile, MTV, Anime...) [/]"
+              class="w-full bg-white/10 hover:bg-white/15 focus:bg-black/70 text-white placeholder-slate-400 text-sm rounded-xl pl-9 pr-3 py-2 border border-white/10 transition"
+            >
+          </div>
+        </search>
+
+        <!-- Marca del canal sintonizado arriba a la derecha (como ZappingTV) -->
+        <div class="hidden lg:flex items-center gap-3 text-right">
+          <div>
+            <p id="osd-live-channel-name" class="text-sm font-black uppercase tracking-wide text-white">TEVE.cl Live</p>
+            <p id="osd-live-channel-meta" class="text-xs text-slate-400">24/7 Streaming</p>
+          </div>
+          <button type="button" id="btn-osd-mute" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+            <i data-lucide="volume-x" class="w-4 h-4" aria-hidden="true"></i>
+            <span id="osd-mute-text">Audio</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Filtros rápidos de idioma y categoría -->
+      <div class="w-full max-w-7xl mx-auto flex flex-col gap-2 py-3">
+        <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-0.5" role="group" aria-label="Filtrar por idioma">
+          <button type="button" data-lang="all" class="filter-lang-btn px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-yellow-400 text-black transition">Todos</button>
+          <button type="button" data-lang="cl" class="filter-lang-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white/10 text-slate-200 hover:bg-white/20 transition">Chile</button>
+          <button type="button" data-lang="es" class="filter-lang-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white/10 text-slate-200 hover:bg-white/20 transition">Español / Latam</button>
+          <button type="button" data-lang="en" class="filter-lang-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white/10 text-slate-200 hover:bg-white/20 transition">Inglés</button>
+          <button type="button" data-lang="multi" class="filter-lang-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white/10 text-slate-200 hover:bg-white/20 transition">Internacional</button>
+        </div>
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-0.5" role="group" aria-label="Filtrar por categoría">
+          <!-- Inyectado dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Cuerpo Principal ZappingTV: Rail Izquierdo | Dial Vertical | Tarjeta Preview + Info -->
+      <div class="w-full max-w-7xl mx-auto flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[150px_minmax(230px,290px)_1fr] gap-4 md:gap-6 items-stretch pt-1">
+        <!-- 1. Navegación lateral izquierda -->
+        <nav aria-label="Modos de TEVE" class="flex md:flex-col gap-2 overflow-x-auto md:overflow-visible scrollbar-hide md:border-r md:border-white/10 md:pr-4 justify-start md:justify-center">
+          <button type="button" data-mode="live" class="mode-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-white bg-white/12 transition whitespace-nowrap" aria-current="page">
+            <i data-lucide="tv" class="w-5 h-5 text-yellow-400" aria-hidden="true"></i>
+            <span>Canales</span>
+          </button>
+          <button type="button" data-mode="favorites" class="mode-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/10 transition whitespace-nowrap">
+            <i data-lucide="heart" class="w-5 h-5" aria-hidden="true"></i>
+            <span>Favoritos</span>
+          </button>
+          <button type="button" data-mode="popular" class="mode-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/10 transition whitespace-nowrap">
+            <i data-lucide="flame" class="w-5 h-5" aria-hidden="true"></i>
+            <span>Más vistos</span>
+          </button>
+          <button type="button" data-mode="vod" class="mode-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/10 transition whitespace-nowrap">
+            <i data-lucide="clapperboard" class="w-5 h-5" aria-hidden="true"></i>
+            <span>On Demand</span>
+          </button>
         </nav>
 
-        <div class="relative w-full pt-[130%] sm:pt-[80%] md:pt-[38%] bg-[#0f0f0f]">
-            <div class="absolute inset-0">
-                <img src="https://raw.githubusercontent.com/kulhunter/Malcolm/main/fondomalcolm.webp" alt="Malcolm Background" class="w-full h-full object-cover object-top opacity-70 md:opacity-50"/>
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0f0f0f] via-[#0f0f0f]/80 md:via-[#0f0f0f]/40 to-transparent"></div>
-                <div class="absolute inset-0 bg-gradient-to-r from-[#0f0f0f] via-transparent to-transparent hidden md:block"></div>
-            </div>
-
-            <div class="absolute bottom-0 left-0 w-full p-4 pb-6 md:p-16 md:w-2/3 z-20 pointer-events-auto flex flex-col items-center md:items-start text-center md:text-left">
-                <img src="https://raw.githubusercontent.com/kulhunter/Malcolm/main/logomalcolm.webp" alt="Malcolm in the Middle Logo" class="w-64 sm:w-80 md:w-96 mb-3 md:mb-6 drop-shadow-2xl object-contain"/>
-                
-                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 md:gap-3 text-[11px] md:text-sm font-semibold text-gray-300 mb-3 drop-shadow-md" id="hero-stats">
-                    <span class="text-green-400 font-bold"> MATCH</span>
-                    <span>2000-2026</span>
-                    <span class="border border-gray-500 bg-black/50 px-1.5 py-0.5 rounded text-[9px] md:text-xs">TV-14</span>
-                    <span id="hero-seasons-count">8 Temporadas</span>
-                    <span>Comedia</span>
-                    <span class="bg-gray-800/80 border border-gray-600 px-1.5 py-0.5 rounded flex items-center gap-1"><i data-lucide="message-square" class="w-3 h-3"></i> CC</span>
-                </div>
-                
-                <p class="text-xs sm:text-sm md:text-base text-gray-200 mb-6 line-clamp-4 md:line-clamp-none drop-shadow-md max-w-2xl font-medium leading-relaxed px-2 md:px-0">
-                    A Malcolm, un niño de nueve años a quien le gusta andar en patineta y pasar el rato con su mejor amigo Stevie, le cambia la vida cuando lo obligan a entrar en la clase de “talentosos” y se encuentra rodeado de un grupo de marginados. Como a su hermano mayor lo enviaron a la escuela militar, Malcolm debe enfrentar a Reese y Dewey. Sus padres, Lois y Hal, luchan por mantener la unidad.
-                </p>
-                
-                <div class="flex flex-col sm:flex-row w-full md:w-auto gap-3 px-4 md:px-0">
-                    <button id="btn-play-hero" class="w-full sm:w-auto bg-white text-black py-3 px-8 rounded flex items-center justify-center gap-2 hover:bg-gray-200 transition shadow-xl font-bold text-sm md:text-base">
-                        <i data-lucide="play" class="w-5 h-5 md:w-6 md:h-6 fill-black"></i> REPRODUCIR
-                    </button>
-                </div>
-            </div>
+        <!-- 2. Ruleta vertical de canales -->
+        <div class="min-h-0 flex flex-col">
+          <div class="flex items-center justify-between text-xs text-slate-400 px-2 pb-2">
+            <span id="dial-list-label">Canales 24/7</span>
+            <span id="dial-count" class="tabular-nums">0</span>
+          </div>
+          <div
+            id="channel-dial"
+            role="listbox"
+            aria-label="Lista de canales 24/7"
+            class="flex-1 min-h-[220px] overflow-y-auto custom-scroll space-y-1 pr-1"
+          >
+            <!-- Renderizado por app.js -->
+          </div>
         </div>
 
-        <div class="px-4 md:px-16 mt-4 md:mt-8 z-20 relative">
-            <h3 class="text-sm md:text-base font-bold text-gray-400 tracking-wider mb-2">EPISODIOS</h3>
-        </div>
+        <!-- 3. Tarjeta Preview Central + Info "AHORA" estilo ZappingTV -->
+        <div class="flex flex-col justify-center min-w-0">
+          <div id="preview-panel" class="grid grid-cols-1 lg:grid-cols-[minmax(220px,340px)_1fr] gap-5 items-center bg-white/[0.03] border border-white/10 rounded-2xl p-4 md:p-5 min-w-0">
+            <!-- Tarjeta con borde amarillo -->
+            <div class="preview-card aspect-video flex items-center justify-center group">
+              <img id="preview-poster" src="./fondomalcolm.webp" alt="" class="absolute inset-0 w-full h-full object-cover opacity-55">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/30"></div>
 
-        <div class="px-4 md:px-16 mb-4 md:mb-6 z-20 relative">
-            <div id="season-tabs" class="flex gap-4 md:gap-8 overflow-x-auto pb-2 scrollbar-hide border-b border-gray-800/60 items-center">
-                </div>
-        </div>
+              <span class="absolute top-3 left-3 z-10 bg-yellow-400 text-black text-[11px] font-black tracking-wider px-2.5 py-0.5 rounded-md uppercase shadow">
+                AHORA
+              </span>
 
-        <div class="px-4 md:px-16 pb-12 z-20 relative flex-grow">
-            <div id="episode-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-                </div>
-        </div>
-
-        <footer class="w-full bg-[#050505] text-gray-500 text-[10px] md:text-xs text-center py-10 px-6 mt-auto border-t border-gray-800/50">
-            <div class="max-w-4xl mx-auto flex flex-col gap-2">
-                <p>Este sitio no contiene material con copyright, ya que solo está reproduciendo contenido de <a href="https://archive.org" target="_blank" class="text-gray-300 hover:text-white underline transition">archive.org</a> sin descargarlo.</p>
-                <p>Los subtítulos son propiedad de <a href="https://dantagle.cl" target="_blank" class="text-gray-300 hover:text-white underline transition">dantagle.cl</a> en su traducción al español.</p>
-                <p>En inglés gracias a la web de <a href="http://www.tvsubtitles.net" target="_blank" class="text-gray-300 hover:text-white underline transition">tvsubtitles.net</a> — Todos los derechos reservados.</p>
-                <p class="mt-4 text-gray-600">&copy; 2026 DanTagleTV. Proyecto Educativo y de Exhibición.</p>
-            </div>
-        </footer>
-    </div>
-
-    <div id="player-view" class="hidden min-h-screen bg-black text-white flex-col h-screen overflow-hidden fixed inset-0 z-[100]">
-        
-        <div id="sync-toast" class="absolute top-24 left-1/2 transform -translate-x-1/2 bg-gray-900/90 border border-gray-600 text-white px-5 py-2 rounded-full text-sm font-bold shadow-2xl opacity-0 transition-opacity duration-300 pointer-events-none z-[200]">
-            Sincronización: 0.0s
-        </div>
-
-        <div id="player-top-bar" class="player-controls-fade absolute top-0 w-full z-50 p-4 md:p-6 flex items-center justify-between pointer-events-auto bg-gradient-to-b from-black/90 via-black/50 to-transparent">
-            <button id="btn-close-player" class="flex-none flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full bg-black/50 hover:bg-black border border-white/20 text-white transition focus:outline-none z-50 backdrop-blur-md">
-                <i data-lucide="arrow-left" class="w-5 h-5 mx-auto"></i>
-            </button>
-            
-            <div class="flex-1 text-center px-4 drop-shadow-md">
-                <p id="player-ep-code" class="text-gray-300 text-[10px] md:text-xs font-bold tracking-widest uppercase">S01E01</p>
-                <h2 id="player-ep-title" class="text-sm md:text-lg font-bold truncate max-w-[200px] md:max-w-md mx-auto">Título</h2>
-            </div>
-            
-            <div id="subtitle-controls" class="flex-none flex items-center gap-2 bg-black/50 border border-white/10 backdrop-blur-md rounded-full px-3 py-1.5 md:px-4 md:py-2">
-                <i data-lucide="message-square-dashed" class="w-4 h-4 text-gray-400 hidden md:block mr-1"></i>
-                <button onclick="adjustSubtitleSync(-500)" class="text-xs md:text-sm font-bold text-gray-300 hover:text-white px-2 py-1 rounded hover:bg-white/10 transition" title="Atrasar subs 0.5s">
-                    -0.5s
-                </button>
-                <div class="w-px h-4 bg-gray-600"></div>
-                <button onclick="adjustSubtitleSync(500)" class="text-xs md:text-sm font-bold text-gray-300 hover:text-white px-2 py-1 rounded hover:bg-white/10 transition" title="Adelantar subs 0.5s">
-                    +0.5s
-                </button>
-            </div>
-        </div>
-
-        <div class="flex-grow flex items-center justify-center relative w-full h-full bg-black" id="video-container">
-            <video id="main-video" controls autoplay class="w-full h-full max-h-screen outline-none focus:outline-none">
-                <track id="video-track" label="Español" kind="subtitles" srclang="es" src="" default />
-                Tu navegador no soporta video HTML5.
-            </video>
-            
-            <button id="btn-next-episode" class="hide-controls-bottom player-controls-fade absolute bottom-24 right-4 md:right-8 bg-white text-black hover:bg-gray-200 px-4 py-2 md:px-6 md:py-3 rounded font-bold flex items-center gap-2 transition-all z-50 pointer-events-auto focus:outline-none shadow-2xl text-sm md:text-base cursor-pointer">
-                Siguiente <i data-lucide="skip-forward" class="w-4 h-4 md:w-5 md:h-5 fill-black"></i>
-            </button>
-        </div>
-    </div>
-
-    <script>
-        // 1. BASE DE DATOS DE URLs (T1 - T7)
-        const rawUrls = [
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E01%20-%20Pilot.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E02%20-%20Red%20Dress.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E03%20-%20Home%20Alone%204.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E04%20-%20Shame.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E05%20-%20Malcolm%20Babysits.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E06%20-%20Sleepover.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E07%20-%20Francis%20Escapes.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E08%20-%20Krelboyne%20Picnic.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E09%20-%20Lois%20vs.%20Evil.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E10%20-%20Stock%20Car%20Races.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E11%20-%20Funeral.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E12%20-%20Cheerleader.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E13%20-%20Rollerskates.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E14%20-%20The%20Bots%20and%20the%20Bees.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E15%20-%20Smunday.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%201/S01E16%20-%20Water%20Park.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E01%20-%20Traffic%20Jam.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E02%20-%20Halloween%20Approximately.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E03%20-%20Lois%27%20Birthday.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E04%20-%20Dinner%20Out.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E05%20-%20Casino.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E06%20-%20Convention.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E07%20-%20Robbery.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E08%20-%20Therapy.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E09%20-%20High%20School%20Play.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E10%20-%20The%20Bully.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E11%20-%20Old%20Mrs.%20Old.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E12%20-%20Krelboyne%20Girl.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E13%20-%20New%20Neighbors.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E14%20-%20Hal%20Quits.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E15%20-%20The%20Grandparents.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E16%20-%20Traffic%20Ticket.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E17%20-%20Surgery.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E18%20-%20Reese%20Cooks.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E19%20-%20Tutoring%20Reese.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E20%20-%20Bowling.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E21%20-%20Malcolm%20vs.%20Reese.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E22%20-%20Mini-Bike.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E23%20-%20Carnival.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E24%20-%20Evacuation.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%202/S02E25%20-%20Flashback.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E01%20-%20Houseboat.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E02%20-%20Emancipation.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E03%20-%20Book%20Club.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E04%20-%20Malcolm%27s%20Girlfriend.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E05%20-%20Charity.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E06%20-%20Health%20Scare.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E07%20-%20Christmas.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E08%20-%20Poker.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E09%20-%20Reese%27s%20Job.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E10%20-%20Lois%27%20Makeover.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E11%20-%20Company%20Picnic%20%28Part%201%29.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E12%20-%20Company%20Picnic%20%28Part%202%29.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E13%20-%20Reese%20Drives.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E14%20-%20Cynthia%27s%20Back.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E15%20-%20Hal%27s%20Birthday.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E16%20-%20Hal%20Coaches.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E17%20-%20Dewey%27s%20Dog.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E18%20-%20Poker%20%232.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E19%20-%20Clip%20Show.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E20%20-%20Jury%20Duty.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E21%20-%20Cliques.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%203/S03E22%20-%20Monkey.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E01%20-%20Zoo.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E02%20-%20Humilithon.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E03%20-%20Family%20Reunion.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E04%20-%20Stupid%20Girl.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E05%20-%20Forwards%20Backwards.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E06%20-%20Forbidden%20Girlfriend.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E07%20-%20Malcolm%20Holds%20His%20Tongue.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E08%20-%20Boys%20at%20Ranch.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E09%20-%20Grandma%20Sues.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E10%20-%20If%20Boys%20Were%20Girls.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E11%20-%20Long%20Drive.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E12%20-%20Kicked%20Out.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E13%20-%20Stereo%20Store.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E14%20-%20Hal%27s%20Friend.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E15%20-%20Garage%20Sale.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E16%20-%20Academic%20Octathalon.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E17%20-%20Clip%20Show%20%232.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E18%20-%20Reese%27s%20Party.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E19%20-%20Future%20Malcolm.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E20%20-%20Baby%20%28Part%201%29.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E21%20-%20Baby%20%28Part%202%29.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%204/S04E22%20-%20Day%20Care.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E01%20-%20Vegas.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E02%20-%20Watching%20the%20Baby.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E03%20-%20Goodbye%20Kitty.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E04%20-%20Thanksgiving.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E05%20-%20Malcolm%20Films%20Reese.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E06%20-%20Malcolm%27s%20Job.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E07%20-%20Christmas%20Trees.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E08%20-%20Block%20Party.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E09%20-%20Dirty%20Magazine.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E10%20-%20Hot%20Tub.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E11%20-%20Ida%27s%20Boyfriend.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E12%20-%20Softball.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E13%20-%20Lois%27%20Sister.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E14%20-%20Malcolm%20Dates%20a%20Family.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E15%20-%20Reese%27s%20Apartment.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E16%20-%20Malcolm%20Visits%20College.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E17%20-%20Polly%20in%20the%20Middle.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E18%20-%20Dewey%27s%20Special%20Class.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E19%20-%20Experiment.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E20%20-%20Victor%27s%20Other%20Family.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E21%20-%20Reese%20Joins%20The%20Army%20%28Part%201%29.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%205/S05E22%20-%20Reese%20Joins%20The%20Army%20%28Part%202%29.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E01%20-%20Reese%20Comes%20Home.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E02%20-%20Buseys%20Run%20Away.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E03%20-%20Standee.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E04%20-%20Pearl%20Harbor.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E05%20-%20Kitty%27s%20Back.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E06%20-%20Hal%27s%20Christmas%20Gift.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E07%20-%20Hal%20Sleepwalks.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E08%20-%20Lois%20Battles%20Jamie.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E09%20-%20Malcolm%27s%20Car.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E10%20-%20Billboard.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E11%20-%20Dewey%27s%20Opera.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E12%20-%20Living%20Will.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E13%20-%20Tiki%20Lounge.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E14%20-%20Ida%20Loses%20A%20Leg.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E15%20-%20Chad%27s%20Sleepover.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E16%20-%20No%20Motorcycles.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E17%20-%20Butterflies.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E18%20-%20Ida%27s%20Dance.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E19%20-%20Motivational%20Seminar.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E20%20-%20Stilts.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E21%20-%20Buseys%20Take%20a%20Hostage.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%206/S06E22%20-%20Mrs.%20Tri-County.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E01%20-%20Burning%20Man.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E02%20-%20Health%20Insurance.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E03%20-%20Reese%20vs.%20Stevie.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E04%20-%20Halloween.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E05%20-%20Jessica%20Stays%20Over.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E06%20-%20Secret%20Boyfriend.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E07%20-%20Blackout.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E08%20-%20Army%20Buddy.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E09%20-%20Malcolm%20Defends%20Reese.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E10%20-%20Malcolm%27s%20Money.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E11%20-%20Bride%20of%20Ida.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E12%20-%20College%20Recruiters.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E13%20-%20Mono.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E14%20-%20Hal%20Grieves.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E15%20-%20A.A..mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E16%20-%20Lois%20Strikes%20Back.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E17%20-%20Hal%27s%20Dentist.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E18%20-%20Bomb%20Shelter.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E19%20-%20Stevie%20in%20the%20Hospital.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E20%20-%20Cattle%20Court.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E21%20-%20Morp.mp4",
-            "https://archive.org/download/malcolm-in-the-middle-complete-series-2000-2006/Malcolm%20in%20the%20Middle%20%28The%20Complete%20Series%29%20%5B2000%20-%202006%5D/Season%207/S07E22%20-%20Graduation.mp4"
-        ];
-
-        // 2. SINOPSIS Y CALIFICACIONES
-        const metadataDB = {
-            "S01E01": { title: "Pilot", rating: "8.8", summary: "Malcolm, de nueve años, es descubierto como un genio con un IQ de 165 y es transferido a regañadientes a la clase de los 'Krelboynes'." },
-            "S01E02": { title: "Red Dress", rating: "8.5", summary: "Lois encuentra su vestido rojo quemado y castiga a los chicos hasta que el culpable confiese. Mientras tanto, Hal asiste a un banquete." }
-        };
-
-        // Arreglo de Imágenes de Fondo
-        const backdropImages = [
-            "https://image.tmdb.org/t/p/w780/jY6G33x94L3N4A30aWe2Xy0JdO8.jpg",
-            "https://image.tmdb.org/t/p/w780/hT0oVzV5NqQ0h8C1S3k9A5W6Y3B.jpg",
-            "https://image.tmdb.org/t/p/w780/1v0E2w2F1L2a1L0A3D2q9K0a9S3.jpg",
-            "https://image.tmdb.org/t/p/w780/p9n9K0wX5z8u6O2m1V4z1n8k9K5.jpg",
-            "https://image.tmdb.org/t/p/w780/c8Bq0M421xVd1nXX3D6Q9G67LCH.jpg",
-            "https://image.tmdb.org/t/p/w780/6x8zWbKj0jY6G33x94L3N4A30aW.jpg"
-        ];
-
-        // 3. LÓGICA DE SUBTÍTULOS Y SINCRONIZACIÓN
-        let currentSrtContent = ""; 
-        let currentSubtitleOffset = 0; 
-
-        function shiftTime(timeStr, offsetMs) {
-            const parts = timeStr.split(/[:,]/);
-            const h = parseInt(parts[0], 10);
-            const m = parseInt(parts[1], 10);
-            const s = parseInt(parts[2], 10);
-            const ms = parseInt(parts[3], 10);
-
-            let totalMs = (h * 3600000) + (m * 60000) + (s * 1000) + ms + offsetMs;
-            if (totalMs < 0) totalMs = 0; 
-
-            const newH = Math.floor(totalMs / 3600000);
-            totalMs %= 3600000;
-            const newM = Math.floor(totalMs / 60000);
-            totalMs %= 60000;
-            const newS = Math.floor(totalMs / 1000);
-            const newMs = totalMs % 1000;
-
-            return `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}:${String(newS).padStart(2, '0')}.${String(newMs).padStart(3, '0')}`;
-        }
-
-        function convertSrtToVtt(srtContent, offsetMs = 0) {
-            let vtt = "WEBVTT\n\n";
-            vtt += srtContent
-                .replace(/\{\\([ibu])\}/g, '</$1>')
-                .replace(/\{\\([ibu])\}/g, '<$1>')
-                .replace(/<br>/g, '\n')
-                .replace(/(\d{2}:\d{2}:\d{2},\d{3}) --> (\d{2}:\d{2}:\d{2},\d{3})/g, (match, p1, p2) => {
-                    return `${shiftTime(p1, offsetMs)} --> ${shiftTime(p2, offsetMs)}`;
-                });
-            return vtt;
-        }
-
-        const githubFoldersCache = {};
-
-        async function loadGithubSubtitle(season, epId) {
-            try {
-                const epNum = epId.split('E')[1];
-                const searchPattern = `${season}x${epNum}`;
-
-                if (!githubFoldersCache[season]) {
-                    const apiUrl = `https://api.github.com/repos/kulhunter/Malcolm/contents/subs/Malcolm_in_the_Middle%20-%20season%20${season}.es`;
-                    const response = await fetch(apiUrl);
-                    if (!response.ok) throw new Error(`No se pudo acceder a la carpeta de la temporada ${season}`);
-                    githubFoldersCache[season] = await response.json();
-                }
-
-                const files = githubFoldersCache[season];
-                const subtitleFile = files.find(f => f.name.includes(searchPattern) && f.name.endsWith('.srt'));
-                if (!subtitleFile) throw new Error(`Subtítulo para ${searchPattern} no encontrado en GitHub.`);
-
-                const srtResponse = await fetch(subtitleFile.download_url);
-                if (!srtResponse.ok) throw new Error("Fallo al descargar el texto del subtítulo.");
-
-                currentSrtContent = await srtResponse.text();
-                applySubtitles(currentSrtContent, currentSubtitleOffset);
-
-            } catch (error) {
-                console.warn("Auto-Sub Error:", error.message);
-                videoTrack.src = ""; 
-                currentSrtContent = "";
-            }
-        }
-
-        function applySubtitles(srtContent, offsetMs) {
-            const vttContent = convertSrtToVtt(srtContent, offsetMs);
-            const blob = new Blob([vttContent], { type: 'text/vtt' });
-            const blobUrl = URL.createObjectURL(blob);
-            
-            videoTrack.src = blobUrl;
-            videoTrack.label = "Español";
-            
-            if(videoElement.textTracks && videoElement.textTracks.length > 0) {
-                videoElement.textTracks[0].mode = 'showing';
-            }
-        }
-
-        function adjustSubtitleSync(changeMs) {
-            currentSubtitleOffset += changeMs;
-            
-            const toast = document.getElementById('sync-toast');
-            const sign = currentSubtitleOffset > 0 ? '+' : '';
-            toast.innerText = `Sincronización: ${sign}${(currentSubtitleOffset / 1000).toFixed(1)}s`;
-            
-            toast.style.opacity = '1';
-            
-            if(window.toastTimer) clearTimeout(window.toastTimer);
-            window.toastTimer = setTimeout(() => {
-                toast.style.opacity = '0';
-            }, 2000);
-
-            if (currentSrtContent) {
-                applySubtitles(currentSrtContent, currentSubtitleOffset);
-            }
-        }
-
-
-        // 4. LÓGICA DEL ESTADO DE LA APP Y CONTINUAR VIENDO
-        const STORAGE_KEY = 'malcolm_progress';
-        let state = {
-            episodes: [],
-            seasons: [],
-            selectedSeason: 1,
-            activeEpisode: null
-        };
-
-        function initApp() {
-            state.episodes = rawUrls.map((url, globalIndex) => {
-                let season = 1, code = `S01E01`, title = `Episodio`;
-                const match = url.match(/Season%20(\d+)\/(S\d+E\d+)%20-%20(.+)\.mp4/);
-                if (match) {
-                    season = parseInt(match[1]);
-                    code = match[2];
-                    title = decodeURIComponent(match[3]).replace(/%27/g, "'"); 
-                }
-                const epNum = code.split('E')[1] || "01";
-                const coverUrl = `https://raw.githubusercontent.com/kulhunter/Malcolm/main/covers/${season}X${epNum}.jpg`;
-
-                const meta = metadataDB[code] || {
-                    title: title,
-                    rating: (7.5 + (Math.random() * 1.5)).toFixed(1),
-                    summary: `La disfuncional familia de Malcolm se enfrenta a una nueva aventura en este episodio.`
-                };
-
-                return {
-                    globalIndex,
-                    id: code,
-                    season,
-                    title: meta.title,
-                    url,
-                    rating: meta.rating,
-                    summary: meta.summary,
-                    thumbnail: coverUrl
-                };
-            });
-
-            const uniqueSeasons = [...new Set(state.episodes.map(ep => ep.season))].sort((a,b) => a - b);
-            state.seasons = uniqueSeasons;
-            if(uniqueSeasons.length > 0) state.selectedSeason = uniqueSeasons[0];
-
-            renderSeasons();
-            renderGrid();
-            
-            // Configurar botón principal con LocalStorage
-            const heroBtn = document.getElementById('btn-play-hero');
-            const savedDataStr = localStorage.getItem(STORAGE_KEY);
-            let savedData = null;
-
-            if (savedDataStr) {
-                try {
-                    savedData = JSON.parse(savedDataStr);
-                    if (savedData && savedData.epId) {
-                        heroBtn.innerHTML = `<i data-lucide="play" class="w-5 h-5 md:w-6 md:h-6 fill-black"></i> CONTINUAR VIENDO (${savedData.epId})`;
-                    }
-                } catch (e) {
-                    console.error("Error parsing localStorage data", e);
-                }
-            }
-
-            heroBtn.onclick = () => {
-                if (savedData && savedData.epId) {
-                    const epToResume = state.episodes.find(e => e.id === savedData.epId);
-                    if (epToResume) {
-                        openPlayer(epToResume, savedData.time);
-                        return;
-                    }
-                }
-                if(state.episodes.length > 0) openPlayer(state.episodes[0]);
-            };
-
-            lucide.createIcons();
-        }
-
-        function renderSeasons() {
-            const tabsContainer = document.getElementById('season-tabs');
-            
-            // Renderizar pestañas de temporadas internas
-            let tabsHTML = state.seasons.map(season => `
+              <div class="relative z-10 flex flex-col items-center gap-2 px-4 text-center">
+                <img id="preview-logo" src="" alt="" class="hidden max-h-14 max-w-[160px] object-contain drop-shadow-lg">
                 <button
-                    onclick="changeSeason(${season})"
-                    class="text-sm md:text-xl font-bold whitespace-nowrap transition-colors pb-2 focus:outline-none ${state.selectedSeason === season ? 'text-white border-b-2 md:border-b-4 border-red-600' : 'text-gray-500 hover:text-gray-300'}"
+                  type="button"
+                  id="btn-tune-selected"
+                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/95 hover:bg-yellow-400 text-black font-extrabold text-sm shadow-2xl transition"
                 >
-                    Temporada ${season}
+                  <i data-lucide="play" class="w-4 h-4 fill-black" aria-hidden="true"></i>
+                  <span>Sintonizar</span>
                 </button>
-            `).join('');
+              </div>
+            </div>
 
-            // Agregar botón externo para Temporada 8
-            tabsHTML += `
-                <button
-                    onclick="window.open('https://la.movie/series/malcolm-el-de-en-medio-la-vida-sigue-siendo-injusta-2026', '_blank')"
-                    class="text-sm md:text-xl font-bold whitespace-nowrap transition-colors pb-2 focus:outline-none text-gray-500 hover:text-gray-300 flex items-center gap-1.5"
-                >
-                    Temporada 8 <i data-lucide="external-link" class="w-4 h-4"></i>
-                </button>
-            `;
-
-            tabsContainer.innerHTML = tabsHTML;
-        }
-
-        function changeSeason(season) {
-            state.selectedSeason = season;
-            renderSeasons();
-            renderGrid();
-        }
-
-        function renderGrid() {
-            const gridContainer = document.getElementById('episode-grid');
-            const filtered = state.episodes.filter(ep => ep.season === state.selectedSeason);
-            
-            gridContainer.innerHTML = filtered.map(ep => `
-                <div onclick="openPlayerByGlobalIndex(${ep.globalIndex})" class="group bg-[#1a1c23] rounded-md overflow-hidden cursor-pointer hover:z-10 transition-transform duration-300 hover:scale-105 shadow-xl flex flex-col pointer-events-auto border border-[#2a2c33] hover:border-gray-500">
-                    <div class="aspect-video w-full relative overflow-hidden flex-shrink-0 flex items-center justify-center border-b border-[#2a2c33] bg-gray-900">
-                        <img src="${ep.thumbnail}" alt="Thumbnail" class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-60 transition-opacity" onerror="this.src='https://image.tmdb.org/t/p/w780/jY6G33x94L3N4A30aWe2Xy0JdO8.jpg'"/>
-                        <div class="absolute bottom-3 md:bottom-4 left-4 right-4 text-center z-10 hidden group-hover:block transition-all">
-                            <span class="text-xs md:text-sm font-bold text-white drop-shadow-md line-clamp-1">${ep.title}</span>
-                        </div>
-                        <div class="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition duration-300"></div>
-                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 transform group-hover:scale-110">
-                            <i data-lucide="play-circle" class="w-10 h-10 md:w-12 md:h-12 text-white drop-shadow-lg"></i>
-                        </div>
-                        <div class="absolute top-2 right-2 bg-black/80 text-gray-300 text-[10px] md:text-xs font-bold px-1.5 py-0.5 rounded shadow-md border border-gray-700">
-                            22m
-                        </div>
-                    </div>
-                    
-                    <div class="p-3 md:p-4 flex-grow flex flex-col justify-start bg-[#1a1c23]">
-                        <div class="flex justify-between items-start mb-1 gap-2">
-                            <h3 class="font-bold text-gray-200 text-[11px] md:text-sm leading-tight pr-2 line-clamp-1 group-hover:text-white transition">
-                                <span class="text-gray-400 mr-1 font-semibold">${ep.id.split('E')[1]}.</span> ${ep.title}
-                            </h3>
-                            <div class="flex items-center gap-1 text-[9px] md:text-[11px] font-bold text-green-500 bg-gray-900 px-1.5 py-0.5 rounded border border-gray-800">
-                                <i data-lucide="star" class="w-2.5 h-2.5 fill-green-500 text-green-500"></i> ${ep.rating}
-                            </div>
-                        </div>
-                        <p class="text-[10px] md:text-xs text-gray-500 line-clamp-3 mt-1 leading-relaxed">
-                            ${ep.summary}
-                        </p>
-                    </div>
+            <!-- Detalles a la derecha (como ZappingTV) -->
+            <div class="flex flex-col gap-3 min-w-0">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-yellow-400 mb-1">
+                    <span id="preview-number" class="tabular-nums">#001</span>
+                    <span aria-hidden="true">·</span>
+                    <span id="preview-category">Series 24/7</span>
+                    <span aria-hidden="true">·</span>
+                    <span id="preview-lang" class="uppercase">ES</span>
+                  </div>
+                  <h2 id="preview-title" class="text-xl md:text-2xl font-black text-white balance-heading truncate">
+                    Malcolm 24/7
+                  </h2>
+                  <p id="preview-program" class="text-sm text-slate-300 mt-0.5 line-clamp-2 pretty-text">
+                    Maratón continuo sincronizado en vivo
+                  </p>
                 </div>
-            `).join('');
-            lucide.createIcons();
-        }
+              </div>
 
-        // --- 5. CONTROLADOR DEL REPRODUCTOR ---
-        const catalogView = document.getElementById('catalog-view');
-        const playerView = document.getElementById('player-view');
-        const videoElement = document.getElementById('main-video');
-        const videoTrack = document.getElementById('video-track');
-        const btnNextEp = document.getElementById('btn-next-episode');
-        
-        let mouseTimer = null;
+              <!-- Horario y barra blanca estilo ZappingTV -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-300 tabular-nums">
+                  <span id="preview-time-range">24/7 EN VIVO</span>
+                  <span id="preview-network" class="text-slate-400">TEVE.cl</span>
+                </div>
+                <div class="epg-progress-track" aria-hidden="true">
+                  <div id="preview-progress-bar" class="epg-progress-fill" style="width: 65%"></div>
+                </div>
+              </div>
 
-        function openPlayerByGlobalIndex(index) {
-            openPlayer(state.episodes[index], 0);
-        }
+              <!-- Acciones rápidas -->
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" id="btn-preview-fav" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition" aria-pressed="false">
+                  <i data-lucide="heart" class="w-4 h-4" aria-hidden="true"></i>
+                  <span id="preview-fav-text">Favorito</span>
+                </button>
+                <button type="button" id="btn-preview-hide" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-red-500/20 text-xs font-semibold text-slate-300 hover:text-red-200 transition">
+                  <i data-lucide="eye-off" class="w-4 h-4" aria-hidden="true"></i>
+                  <span>Ocultar canal</span>
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-400 hidden sm:block">
+                Atajos: <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">↑</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">↓</kbd> cambiar · <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">Enter</kbd> pantalla completa · <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">ESC</kbd> ocultar guía
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        function openPlayer(episode, startTime = 0) {
-            state.activeEpisode = episode;
-            
-            catalogView.classList.replace('flex-grow', 'hidden');
-            catalogView.classList.replace('block', 'hidden');
-            playerView.classList.replace('hidden', 'flex');
-            
-            btnNextEp.classList.add('hidden', 'hide-controls-bottom');
-            
-            document.getElementById('player-ep-code').innerText = episode.id;
-            document.getElementById('player-ep-title').innerText = episode.title;
-            
-            currentSubtitleOffset = 0;
-            currentSrtContent = "";
-            videoTrack.src = "";
-            
-            videoElement.src = episode.url;
-            loadGithubSubtitle(episode.season, episode.id);
-            videoElement.load();
-            
-            videoElement.onloadedmetadata = () => {
-                if (startTime > 0) {
-                    videoElement.currentTime = startTime;
-                }
-                videoElement.play().catch(err => console.log("Error de auto-play:", err));
-            };
-        }
+    <!-- MODO ON DEMAND (NETFLIX: MALCOLM + ARCHIVE.ORG) -->
+    <section id="vod-view" class="hidden relative z-30 min-h-screen bg-[#0b0e14] text-white flex flex-col">
+      <header class="sticky top-0 z-40 bg-[#0b0e14]/90 backdrop-blur-md border-b border-white/10 px-4 md:px-10 py-3 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" id="btn-vod-back-tv" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-xs md:text-sm transition">
+            <i data-lucide="tv" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Volver a TV 24/7</span>
+          </button>
+          <span class="font-black text-lg tracking-tight">TEVE<span class="text-yellow-400">.cl</span> <span class="text-xs font-semibold text-slate-400 ml-1">On Demand</span></span>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-semibold text-slate-300">
+          <a href="https://dantagle.cl" target="_blank" rel="noopener" class="hover:text-white transition">dantagle.cl</a>
+        </div>
+      </header>
 
-        // Mostrar botón "Siguiente" y guardar progreso
-        videoElement.addEventListener('timeupdate', () => {
-            if (!videoElement.duration) return;
-            const currentTime = videoElement.currentTime;
-            const timeLeft = videoElement.duration - currentTime;
-            
-            // Guardar progreso en LocalStorage
-            if (state.activeEpisode) {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    epId: state.activeEpisode.id,
-                    time: currentTime
-                }));
-            }
-            
-            if (state.activeEpisode && state.activeEpisode.globalIndex < state.episodes.length - 1) {
-                if (timeLeft <= 45 && timeLeft > 0) {
-                    btnNextEp.classList.remove('hidden', 'hide-controls-bottom');
-                } else if (timeLeft > 45) {
-                    btnNextEp.classList.add('hide-controls-bottom');
-                }
-            }
-        });
+      <!-- Hero Malcolm -->
+      <div class="relative w-full min-h-[380px] md:min-h-[460px] flex items-end overflow-hidden bg-black">
+        <img src="./fondomalcolm.webp" alt="Malcolm in the Middle" class="absolute inset-0 w-full h-full object-cover object-top opacity-55">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/55 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0b0e14] via-[#0b0e14]/60 to-transparent"></div>
 
-        // Ocultar barra superior al no mover el ratón
-        playerView.addEventListener('mousemove', () => {
-            const topBar = document.getElementById('player-top-bar');
-            topBar.classList.remove('hide-controls');
-            
-            clearTimeout(mouseTimer);
-            mouseTimer = setTimeout(() => {
-                if (videoElement.paused) return;
-                topBar.classList.add('hide-controls');
-            }, 3000);
-        });
+        <div class="relative z-10 w-full max-w-6xl mx-auto px-4 md:px-10 py-8 md:py-12">
+          <img src="./logomalcolm.webp" alt="Malcolm in the Middle" class="w-56 sm:w-72 md:w-80 mb-4 object-contain drop-shadow-2xl">
+          <div class="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-slate-300 mb-3">
+            <span class="text-emerald-400 font-bold">7 Temporadas · 151 Episodios</span>
+            <span class="border border-white/25 px-1.5 py-0.5 rounded text-[11px]">TV-14</span>
+            <span>Comedia</span>
+            <span class="bg-white/10 px-2 py-0.5 rounded">Subtítulos ES / EN</span>
+          </div>
+          <p class="text-sm md:text-base text-slate-200 max-w-2xl mb-6 pretty-text">
+            A Malcolm, un niño genio en patineta, le cambia la vida cuando lo obligan a entrar a la clase de talentosos mientras su disfuncional familia lucha por sobrevivir al caos diario.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" id="btn-vod-play-malcolm" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-slate-200 text-black font-bold text-sm transition shadow-xl">
+              <i data-lucide="play" class="w-5 h-5 fill-black" aria-hidden="true"></i>
+              <span id="vod-play-label">Reproducir S01E01</span>
+            </button>
+            <button type="button" id="btn-vod-malcolm-247" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-yellow-400/15 hover:bg-yellow-400/25 border border-yellow-400/50 text-yellow-300 font-bold text-sm transition">
+              <i data-lucide="radio" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Ver canal Malcolm 24/7 en vivo</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
-        videoElement.addEventListener('ended', () => {
-            if (state.activeEpisode && state.activeEpisode.globalIndex < state.episodes.length - 1) {
-                openPlayer(state.episodes[state.activeEpisode.globalIndex + 1], 0);
-            }
-        });
+      <!-- Episodios Malcolm -->
+      <div class="w-full max-w-7xl mx-auto px-4 md:px-10 py-6 space-y-10">
+        <section aria-labelledby="malcolm-episodes-heading">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <h2 id="malcolm-episodes-heading" class="text-lg font-extrabold tracking-tight text-white">Episodios de Malcolm</h2>
+          </div>
+          <div id="vod-season-tabs" class="flex gap-3 overflow-x-auto scrollbar-hide pb-3 border-b border-white/10 mb-5">
+            <!-- Temporadas -->
+          </div>
+          <div id="vod-episode-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <!-- Episodios -->
+          </div>
+        </section>
 
-        document.getElementById('btn-close-player').onclick = () => {
-            state.activeEpisode = null;
-            videoElement.pause();
-            videoElement.src = "";
-            
-            // Actualizar botón "Continuar viendo" al cerrar
-            initApp();
-            
-            playerView.classList.replace('flex', 'hidden');
-            catalogView.classList.replace('hidden', 'block');
-            catalogView.classList.replace('hidden', 'flex-grow');
-        };
+        <!-- Rieles Archive.org -->
+        <section aria-labelledby="archive-movies-heading">
+          <div class="flex items-center justify-between mb-3">
+            <h2 id="archive-movies-heading" class="text-lg font-extrabold tracking-tight text-white">Cine Clásico (Archive.org)</h2>
+          </div>
+          <div id="archive-rail-movies" class="flex gap-4 overflow-x-auto scrollbar-hide pb-3">
+            <p class="text-sm text-slate-400">Cargando catálogo clásico...</p>
+          </div>
+        </section>
 
-        btnNextEp.onclick = () => {
-            if (state.activeEpisode && state.activeEpisode.globalIndex < state.episodes.length - 1) {
-                openPlayer(state.episodes[state.activeEpisode.globalIndex + 1], 0);
-            }
-        };
+        <section aria-labelledby="archive-animation-heading">
+          <div class="flex items-center justify-between mb-3">
+            <h2 id="archive-animation-heading" class="text-lg font-extrabold tracking-tight text-white">Animación Clásica (Archive.org)</h2>
+          </div>
+          <div id="archive-rail-animation" class="flex gap-4 overflow-x-auto scrollbar-hide pb-3">
+            <p class="text-sm text-slate-400">Cargando animación clásica...</p>
+          </div>
+        </section>
+      </div>
 
-        window.onload = initApp;
-    </script>
+      <footer class="mt-auto border-t border-white/10 bg-[#06080c] text-slate-400 text-xs text-center py-8 px-4">
+        <p>TEVE.cl — Agregador gratuito de señales públicas 24/7 y contenido abierto de <a href="https://archive.org" target="_blank" rel="noopener" class="underline hover:text-white">archive.org</a>.</p>
+      </footer>
+    </section>
+
+    <!-- REPRODUCTOR DEDICADO PARA EPISODIOS ON DEMAND -->
+    <section id="vod-player-view" class="hidden fixed inset-0 z-50 bg-black flex-col" aria-label="Reproductor On Demand">
+      <div id="vod-sync-toast" class="absolute top-20 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-white/20 text-white px-4 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity pointer-events-none z-50">
+        Sincronización: 0.0s
+      </div>
+      <div class="flex items-center justify-between gap-4 p-4 bg-gradient-to-b from-black/90 to-transparent z-20">
+        <button type="button" id="btn-vod-close-player" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">
+          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Volver</span>
+        </button>
+        <div class="text-center min-w-0">
+          <p id="vod-player-code" class="text-[11px] font-bold tracking-widest text-yellow-400 uppercase">S01E01</p>
+          <h2 id="vod-player-title" class="text-sm md:text-base font-bold text-white truncate">Título</h2>
+        </div>
+        <div class="flex items-center gap-1.5 bg-white/10 rounded-full px-3 py-1">
+          <button type="button" id="btn-sub-minus" class="text-xs font-bold px-2 py-1 rounded hover:bg-white/15 transition">-0.5s</button>
+          <span class="text-white/30">|</span>
+          <button type="button" id="btn-sub-plus" class="text-xs font-bold px-2 py-1 rounded hover:bg-white/15 transition">+0.5s</button>
+        </div>
+      </div>
+      <div class="flex-1 min-h-0 flex items-center justify-center relative bg-black">
+        <video id="vod-video" controls autoplay playsinline class="w-full h-full max-h-full">
+          <track id="vod-track" label="Subtítulos" kind="subtitles" srclang="es" src="" default>
+        </video>
+        <button type="button" id="btn-vod-next" class="hidden absolute bottom-20 right-6 bg-white hover:bg-slate-200 text-black font-bold px-5 py-2.5 rounded-xl shadow-2xl inline-flex items-center gap-2 transition">
+          <span>Siguiente episodio</span>
+          <i data-lucide="skip-forward" class="w-4 h-4 fill-black" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- DIALOG NATIVO PARA ARCHIVE.ORG -->
+  <dialog id="archive-dialog" class="vod-dialog" closedby="any" aria-labelledby="archive-dialog-title">
+    <div class="p-5 md:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-4">
+        <h2 id="archive-dialog-title" class="text-xl font-black text-white balance-heading">Título</h2>
+        <form method="dialog">
+          <button type="submit" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition" aria-label="Cerrar ventana">
+            <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </form>
+      </div>
+      <div id="archive-dialog-video-wrap" class="aspect-video w-full rounded-xl overflow-hidden bg-black hidden">
+        <iframe id="archive-dialog-iframe" title="Reproductor de Archive.org" class="w-full h-full border-0" allowfullscreen></iframe>
+      </div>
+      <p id="archive-dialog-desc" class="text-sm text-slate-300 pretty-text max-h-36 overflow-y-auto custom-scroll"></p>
+      <div class="flex justify-end gap-3">
+        <button type="button" id="btn-archive-play" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-sm transition">
+          <i data-lucide="play" class="w-4 h-4 fill-black" aria-hidden="true"></i>
+          <span>Reproducir</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="./app.js" defer></script>
 </body>
 </html>

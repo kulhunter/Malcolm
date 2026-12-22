@@ -1,0 +1,36 @@
+name: Actualizar Canales 24/7 TEVE.cl
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-channels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Curar y verificar canales 24/7
+        run: python3 scripts/update_channels.py
+
+      - name: Guardar cambios en data/channels.json
+        run: |
+          git config user.name "teve-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/channels.json
+          if git diff --staged --quiet; then
+            echo "Sin cambios en el catálogo."
+          else
+            git commit -m "chore: actualizar canales 24/7 verificados"
+            git push
+          fi
