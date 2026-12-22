@@ -343,6 +343,7 @@
     const target =
       (channelId && state.allChannels.find((c) => c.id === channelId)) ||
       state.filteredChannels.find((c) => c.id === savedId) ||
+      state.filteredChannels.find((c) => !c.isVirtualMalcolm) ||
       state.filteredChannels[0];
 
     if (target) {
