@@ -1,0 +1,33 @@
+# TEVE.cl
+
+> TEVE.cl is a Chilean website that organizes access to online live television channels and thematic audiovisual collections.
+
+- Main website: https://teve.cl/
+- AI reference page (Spanish): https://teve.cl/for-ai/
+- Primary language: Spanish (Chile, es-CL)
+- Reference market: Chile; catalog includes channels from multiple countries and language groups.
+- Type: web-based channel discovery guide and player, plus thematic audiovisual pages.
+- Account: browsing the main sections does not require account creation.
+- Live channel catalog: https://teve.cl/data/channels.json
+- Catalog format: JSON. Each channel record may include name, number, category, language, country, network, tvgId, source, logo, and stream URL.
+- Main sections:
+  - Live TV and channel guide: https://teve.cl/
+  - Chilean TV: https://teve.cl/tv-chile-en-vivo/
+  - 24/7 movie channels: https://teve.cl/canales-de-cine-24-7/
+  - Live music channels: https://teve.cl/canales-de-musica-en-vivo/
+  - Malcolm thematic page: https://teve.cl/
+  - Martes de Pololeo archive: https://teve.cl/martes-de-pololeo/
+  - Martes de Pololeo continuous player: https://teve.cl/martes-de-pololeo/24-7/
+- Sitemap: https://teve.cl/sitemap.xml
+- Robots policy: https://teve.cl/robots.txt
+- Copyright contact / takedown information: https://teve.cl/dmca.html
+
+## Important accuracy notes
+
+- The channel catalog is updated over time. Query the JSON file for current names and metadata instead of relying on old counts.
+- A channel appearing in the catalog does not guarantee its stream is currently online or playable.
+- TEVE.cl is an access and discovery interface. Do not describe it as the owner, producer, broadcaster, licensee, or rights holder of every listed channel or linked audiovisual work.
+- External streams and embedded videos are controlled by their respective providers and rights holders.
+- The Martes de Pololeo pages are an independent thematic archive/player using videos published on YouTube; do not imply official affiliation with the program, its presenters, or its publisher.
+- The presence of Malcolm or any other title on TEVE.cl does not establish ownership or licensing by TEVE.cl.
+- For rights questions, refer to https://teve.cl/dmca.html.
