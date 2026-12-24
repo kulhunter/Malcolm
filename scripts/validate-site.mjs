@@ -57,7 +57,7 @@ const seoPages = [
 const sitemapSet = new Set(sitemapUrls);
 for (const [file, expectedCanonical] of seoPages) {
   const page = read('../' + file);
-  const canonicalTags = [...page.matchAll(/<link\\b[^>]*rel=["']canonical["'][^>]*>/gi)];
+  const canonicalTags = [...page.matchAll(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi)];
   if (canonicalTags.length !== 1) {
     throw new Error(file + ': debe tener exactamente un canonical; encontrados ' + canonicalTags.length);
   }
@@ -65,7 +65,7 @@ for (const [file, expectedCanonical] of seoPages) {
   if (canonical !== expectedCanonical) {
     throw new Error(file + ': canonical incorrecto. Esperado ' + expectedCanonical + ', recibido ' + canonical);
   }
-  if (!/<meta\\b[^>]*name=["']robots["'][^>]*content=["'][^"']*index[^"']*follow/i.test(page)) {
+  if (!/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*index[^"']*follow/i.test(page)) {
     throw new Error(file + ': falta una directiva robots index,follow explícita.');
   }
   if (!sitemapSet.has(expectedCanonical)) {
@@ -73,7 +73,7 @@ for (const [file, expectedCanonical] of seoPages) {
   }
 }
 for (const url of sitemapUrls) {
-  if (!/^https:\\/\\/teve\\.cl\\//.test(url) || /[?#]/.test(url) || url.includes('www.teve.cl')) {
+  if (!/^https:\/\/teve\.cl\//.test(url) || /[?#]/.test(url) || url.includes('www.teve.cl')) {
     throw new Error('URL no canónica en sitemap: ' + url);
   }
 }
