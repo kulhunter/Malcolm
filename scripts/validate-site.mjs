@@ -22,8 +22,8 @@ if (!Array.isArray(channels.channels) || channels.channels.length < 1) {
 if (!Array.isArray(malcolm) || malcolm.length < 1) {
   throw new Error('El catálogo de Malcolm está vacío o tiene un formato inválido.');
 }
-if (!html.includes('id="live-video"') || !html.includes('id="vod-video"')) {
-  throw new Error('Falta uno de los reproductores principales.');
+if (!html.includes('id="live-video"') || !html.includes('id="channel-drawer"') || !html.includes('id="channel-list"')) {
+  throw new Error('Falta el reproductor en vivo o el listado lateral de canales.');
 }
 if (html.includes('hero-live-video') || html.includes('initHeroLiveStream')) {
   throw new Error('Se detectó el reproductor HLS duplicado del hero.');
